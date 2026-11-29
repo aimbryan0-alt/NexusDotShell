@@ -152,16 +152,16 @@ PanelWindow {
     Rectangle {
       id: panel
       visible: root.overlayVisible && root.overviewMode
-      width: Math.min(parent.width - Theme.spaceXL * 2, 980)
-      height: Math.min(parent.height - Theme.spaceXL * 2, 680)
+      width: Math.min(parent.width - Theme.spaceXL * 2, 1120)
+      height: Math.min(parent.height - Theme.spaceXL * 2, 740)
       anchors.centerIn: parent
-      radius: 22
+      radius: 26
       color: Theme.withAlpha(
-        Theme.widgetBaseBackgroundColor,
-        SettingsData.barWidgetTransparency
+        Theme.surfaceContainer,
+        Math.max(SettingsData.barWidgetTransparency, 0.88)
       )
       border.width: 1
-      border.color: Theme.withAlpha(Theme.outlineVariant, 0.8)
+      border.color: Theme.withAlpha(Theme.primary, 0.38)
 
       Column {
         anchors.fill: parent
@@ -170,7 +170,7 @@ PanelWindow {
 
         Row {
           width: parent.width
-          height: 40
+          height: 54
           spacing: Theme.spaceS
 
           Column {
@@ -179,7 +179,7 @@ PanelWindow {
             spacing: 2
 
             Text {
-              text: root.overviewMode ? qsTr("NEXUS // WALLPAPER") : qsTr("NEXUS // QUICK SWITCH")
+              text: root.overviewMode ? qsTr("NEXUS // WALLPAPER STUDIO") : qsTr("NEXUS // QUICK SWITCH")
               color: Theme.surfaceText
               font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeMedium
@@ -187,13 +187,10 @@ PanelWindow {
             }
 
             Text {
-              text: WallpaperService.targetLabelForScope(
-                root.selectedScope, root.targetScreen
-              ) + " · " + root.selectedType + " · "
-                + root.selectedSource
+              text: root.overviewMode ? qsTr("Gerencie fundos, camadas e a aparência do seu desktop") : WallpaperService.targetLabelForScope(root.selectedScope, root.targetScreen)
               width: parent.width
               color: Theme.surfaceVariantText
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall
               elide: Text.ElideMiddle
             }
@@ -256,13 +253,13 @@ PanelWindow {
 
         Row {
           width: parent.width
-          height: parent.height - 40 - parent.spacing
+          height: parent.height - 54 - parent.spacing
             - (mediaControls.visible ? mediaControls.height + parent.spacing : 0)
           spacing: Theme.spaceM
 
           Flickable {
             id: options
-            width: root.overviewMode ? 190 : 0
+            width: root.overviewMode ? 220 : 0
             height: parent.height
             contentWidth: width
             contentHeight: optionsContent.implicitHeight
@@ -277,7 +274,7 @@ PanelWindow {
               spacing: Theme.spaceS
 
               Text {
-                text: qsTr("SET WALLPAPER")
+                text: qsTr("NEXUS / TARGET CONTROL")
                 color: Theme.surfaceVariantText
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
@@ -371,7 +368,7 @@ PanelWindow {
                 width: parent.width
                 text: qsTr("Shortcut: %1").arg(WallpaperService.pendingShortcut)
                 color: Theme.surfaceText
-                font.family: Theme.monoFontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
                 elide: Text.ElideRight
               }
@@ -478,7 +475,7 @@ PanelWindow {
                     anchors.rightMargin: Theme.spaceXS
                     verticalAlignment: TextInput.AlignVCenter
                     color: Theme.surfaceText
-                    font.family: Theme.monoFontFamily
+                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     text: root.selectedType === "color" ? root.selectedSource : "#000000"
                     selectByMouse: true
@@ -565,7 +562,7 @@ PanelWindow {
                   anchors.rightMargin: Theme.spaceXS
                   verticalAlignment: TextInput.AlignVCenter
                   color: Theme.surfaceText
-                  font.family: Theme.monoFontFamily
+                  font.family: Theme.fontFamily
                   font.pixelSize: Theme.fontSizeSmall
                   text: root.selectedSource.startsWith("http")
                     ? root.selectedSource
@@ -755,7 +752,7 @@ PanelWindow {
                     verticalAlignment: TextInput.AlignVCenter
                     text: String(SettingsData.wallpaperIntervalMinutes)
                     color: Theme.surfaceText
-                    font.family: Theme.monoFontFamily
+                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     validator: IntValidator { bottom: 1; top: 1440 }
                     onAccepted: {
@@ -802,7 +799,7 @@ PanelWindow {
                 width: parent.width - refreshButton.width
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.overviewMode
-                  ? qsTr("Library · %1 media items").arg(WallpaperService.items.length)
+                  ? qsTr("WALLPAPER DATABASE · %1 ASSETS").arg(WallpaperService.items.length)
                   : qsTr("Select a wallpaper or media · ← → to browse")
                 color: Theme.surfaceText
                 font.family: Theme.fontFamily
@@ -839,10 +836,10 @@ PanelWindow {
               width: parent.width
               height: 150
               visible: root.overviewMode
-              radius: Theme.cornerRadius
-              color: Theme.withAlpha(Theme.surfaceContainer, 0.72)
+              radius: 22
+              color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.76)
               border.width: 1
-              border.color: Theme.withAlpha(Theme.outlineVariant, 0.55)
+              border.color: Theme.withAlpha(Theme.primary, 0.24)
 
               Column {
                 anchors.fill: parent
@@ -1025,7 +1022,7 @@ PanelWindow {
                           horizontalAlignment: Text.AlignHCenter
                           text: Math.round(modelData.opacity * 100) + "%"
                           color: Theme.surfaceVariantText
-                          font.family: Theme.monoFontFamily
+                          font.family: Theme.fontFamily
                           font.pixelSize: Theme.fontSizeSmall
                         }
 
@@ -1105,22 +1102,33 @@ PanelWindow {
                     readonly property int groupContentHeight: collapsed
                       ? 0
                       : directoryGroup.modelData.items.length > 0
-                        ? Math.ceil(directoryGroup.modelData.items.length / 4) * 116
+                        ? Math.ceil(directoryGroup.modelData.items.length / 3) * 152
                         : 36
                     width: wallpaperGroups.width
-                    height: 44 + (groupContentHeight > 0 ? Theme.spaceXS + groupContentHeight : 0)
+                    height: 48 + (groupContentHeight > 0 ? Theme.spaceXS + groupContentHeight : 0)
                     spacing: groupContentHeight > 0 ? Theme.spaceXS : 0
 
                     Rectangle {
                       width: parent.width
-                      height: 44
-                      radius: 16
+                      height: 48
+                      radius: 18
                       color: Theme.withAlpha(
                         Theme.widgetBaseBackgroundColor,
                         SettingsData.barWidgetTransparency
                       )
                       border.width: 1
-                      border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
+                      border.color: Theme.withAlpha(Theme.primary, 0.22)
+
+                      Rectangle {
+                        width: 3
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.margins: 10
+                        radius: 2
+                        color: Theme.primary
+                        opacity: 0.9
+                      }
 
                       Row {
                         anchors.fill: parent
@@ -1133,7 +1141,7 @@ PanelWindow {
                           anchors.verticalCenter: parent.verticalCenter
                           text: directoryGroup.modelData.path
                           color: Theme.surfaceText
-                          font.family: Theme.monoFontFamily
+                          font.family: Theme.fontFamily
                           font.pixelSize: Theme.fontSizeSmall
                           elide: Text.ElideMiddle
                         }
@@ -1144,9 +1152,10 @@ PanelWindow {
                           anchors.verticalCenter: parent.verticalCenter
                           horizontalAlignment: Text.AlignRight
                           text: qsTr("%1 items").arg(directoryGroup.modelData.items.length)
-                          color: Theme.surfaceVariantText
+                          color: Theme.primary
                           font.family: Theme.fontFamily
                           font.pixelSize: Theme.fontSizeSmall
+                          font.weight: Font.DemiBold
                         }
 
                         Rectangle {
@@ -1222,9 +1231,9 @@ PanelWindow {
                         height: directoryItemsViewport.viewportHeight
                         y: directoryItemsViewport.scrollOffset
                         contentY: directoryItemsViewport.scrollOffset
-                        property int columnCount: 4
+                        property int columnCount: 3
                         cellWidth: width / columnCount
-                        cellHeight: 116
+                        cellHeight: 152
                         cacheBuffer: 0
                         model: directoryGroup.collapsed
                           ? []
@@ -1276,9 +1285,9 @@ PanelWindow {
                       spacing: Theme.spaceXS
 
                       Text {
-                        text: qsTr("NEXUS WALLPAPER // EMPTY")
+                        text: qsTr("Nenhum wallpaper encontrado")
                         color: Theme.surfaceText
-                        font.family: Theme.monoFontFamily
+                        font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         font.weight: Font.DemiBold
                       }
@@ -1345,7 +1354,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             text: WallpaperService.formatMediaTime(WallpaperService.mediaPosition)
             color: Theme.surfaceVariantText
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
           }
 
@@ -1401,7 +1410,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             text: WallpaperService.formatMediaTime(WallpaperService.mediaDuration)
             color: Theme.surfaceVariantText
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
           }
 
@@ -1589,7 +1598,7 @@ PanelWindow {
                     visible: modelData.appId.length > 0
                     text: modelData.appId
                     color: Theme.surfaceVariantText
-                    font.family: Theme.monoFontFamily
+                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall - 1
                     elide: Text.ElideRight
                   }
@@ -1655,7 +1664,7 @@ PanelWindow {
 
       function refreshPreviewItems() {
         quickSwitcher.previewItems = quickSwitcher.visible
-          ? WallpaperService.switcherPreviewItems(quickSwitcher.selectedIndex, 3,
+          ? WallpaperService.switcherPreviewItems(quickSwitcher.selectedIndex, 1,
             WallpaperService.switcherApplyScope, root.targetScreen)
           : []
         quickSwitcher.previewImagesReady = Math.min(1, quickSwitcher.previewItems.length)
@@ -1781,56 +1790,432 @@ PanelWindow {
       }
 
       Rectangle {
-        id: switcherScopeButton
-        width: 280
-        height: 36
-        x: (parent.width - width) / 2
-        y: parent.height * 0.045
-        radius: Theme.hoverRadius
-        color: scopeButtonMouse.containsMouse
-          ? Theme.withAlpha(Theme.primary, 0.24)
-          : Theme.withAlpha(Theme.surfaceContainerHigh, 0.9)
+        id: quickHudPanel
+        width: Math.min(parent.width - 40, 720)
+        height: Math.min(parent.height - 40, 420)
+        anchors.centerIn: parent
+        radius: 24
+        color: Theme.withAlpha(Theme.surfaceContainer, 0.97)
         border.width: 1
-        border.color: Theme.withAlpha(Theme.outlineVariant, 0.7)
+        border.color: Theme.withAlpha(Theme.primary, 0.48)
+        z: 1
+
+        Rectangle {
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.top: parent.top
+          height: 3
+          radius: 2
+          color: Theme.primary
+          opacity: 0.85
+        }
+      }
+
+      Column {
+        x: quickHudPanel.x + 20
+        y: quickHudPanel.y + 16
+        width: quickHudPanel.width - 40
+        spacing: 14
         z: 2
 
-        Text {
-          anchors.fill: parent
-          anchors.margins: Theme.spaceS
-          verticalAlignment: Text.AlignVCenter
-          horizontalAlignment: Text.AlignHCenter
-          text: qsTr("Apply to: %1  ·  Shift toggles").arg(
-            WallpaperService.targetLabelForScope(
-              WallpaperService.switcherApplyScope, root.targetScreen
-            )
-          )
-          color: Theme.surfaceText
-          font.family: Theme.fontFamily
-          font.pixelSize: Theme.fontSizeSmall
-          elide: Text.ElideRight
+        Row {
+          width: parent.width
+          height: 42
+          spacing: 10
+
+          Column {
+            width: parent.width - libraryButton.width - closeHudButton.width - 20
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 3
+
+            Text {
+              text: qsTr("QUICK WALLPAPER")
+              color: Theme.surfaceText
+              font.family: Theme.fontFamily
+              font.pixelSize: Theme.fontSizeMedium
+              font.weight: Font.Bold
+            }
+
+            Text {
+              width: parent.width
+              text: quickSwitcher.previewItems.length > 0
+                ? String(quickSwitcher.previewItems[0]).split("/").pop()
+                : qsTr("Wallpaper collection")
+              color: Theme.surfaceVariantText
+              font.family: Theme.fontFamily
+              font.pixelSize: Theme.fontSizeSmall
+              elide: Text.ElideMiddle
+            }
+          }
+
+          Rectangle {
+            id: libraryButton
+            width: 112
+            height: 36
+            radius: 12
+            anchors.verticalCenter: parent.verticalCenter
+            color: libraryMouse.containsMouse
+              ? Theme.withAlpha(Theme.primary, 0.24)
+              : Theme.withAlpha(Theme.primary, 0.12)
+            border.width: 1
+            border.color: Theme.withAlpha(Theme.primary, 0.3)
+
+            Text {
+              anchors.centerIn: parent
+              text: qsTr("Library")
+              color: Theme.surfaceText
+              font.family: Theme.fontFamily
+              font.pixelSize: Theme.fontSizeSmall
+            }
+
+            MouseArea {
+              id: libraryMouse
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: WallpaperService.openOverview(root.targetScreen)
+            }
+          }
+
+          Rectangle {
+            id: closeHudButton
+            width: 36
+            height: 36
+            radius: 12
+            anchors.verticalCenter: parent.verticalCenter
+            color: closeHudMouse.containsMouse
+              ? Theme.withAlpha(Theme.error, 0.18)
+              : Theme.withAlpha(Theme.surfaceContainerHigh, 0.7)
+
+            Text {
+              anchors.centerIn: parent
+              text: "×"
+              color: Theme.surfaceText
+              font.pixelSize: 22
+            }
+
+            MouseArea {
+              id: closeHudMouse
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: WallpaperService.closeOverlay()
+            }
+          }
         }
 
-        MouseArea {
-          id: scopeButtonMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: quickSwitcher.scopeMenuOpen = !quickSwitcher.scopeMenuOpen
+        Rectangle {
+          width: parent.width
+          height: 34
+          radius: 11
+          color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.72)
+          border.width: 1
+          border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
+
+          Row {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 10
+            spacing: 8
+
+            Text {
+              width: parent.width - scopeArrow.width - 16
+              height: parent.height
+              verticalAlignment: Text.AlignVCenter
+              text: qsTr("APPLY TO  /  %1").arg(
+                WallpaperService.targetLabelForScope(
+                  WallpaperService.switcherApplyScope, root.targetScreen
+                ).toUpperCase()
+              )
+              color: Theme.surfaceText
+              font.family: Theme.fontFamily
+              font.pixelSize: Theme.fontSizeSmall
+              font.weight: Font.DemiBold
+              elide: Text.ElideRight
+            }
+
+            Text {
+              id: scopeArrow
+              width: 16
+              height: parent.height
+              verticalAlignment: Text.AlignVCenter
+              horizontalAlignment: Text.AlignHCenter
+              text: quickSwitcher.scopeMenuOpen ? "⌃" : "⌄"
+              color: Theme.primary
+              font.pixelSize: Theme.fontSizeMedium
+            }
+          }
+
+          MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: quickSwitcher.scopeMenuOpen = !quickSwitcher.scopeMenuOpen
+          }
+        }
+
+        Row {
+          width: parent.width
+          height: 230
+          spacing: 10
+
+          Rectangle {
+            width: 42
+            height: 52
+            anchors.verticalCenter: parent.verticalCenter
+            radius: 15
+            color: previousArrowMouse.containsMouse
+              ? Theme.withAlpha(Theme.primary, 0.22)
+              : Theme.withAlpha(Theme.surfaceContainerHigh, 0.78)
+            border.width: 1
+            border.color: Theme.withAlpha(Theme.primary, 0.28)
+            opacity: quickSwitcher.previewItems.length > 0 ? 1 : 0.4
+
+            Text {
+              anchors.centerIn: parent
+              text: "‹"
+              color: Theme.surfaceText
+              font.pixelSize: 34
+              font.weight: Font.Light
+            }
+
+            MouseArea {
+              id: previousArrowMouse
+              anchors.fill: parent
+              enabled: quickSwitcher.previewItems.length > 0
+              hoverEnabled: true
+              cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+              onClicked: quickSwitcher.moveSelection(-1)
+            }
+          }
+
+          Rectangle {
+            width: parent.width - 104
+            height: parent.height
+            radius: 16
+            color: Theme.withAlpha(Theme.widgetBaseBackgroundColor, 0.65)
+            border.width: 1
+            border.color: Theme.withAlpha(Theme.outlineVariant, 0.55)
+            clip: true
+
+            Rectangle {
+              anchors.fill: parent
+              visible: quickSwitcher.previewItems.length > 0
+                && String(quickSwitcher.previewItems[0]).startsWith("#")
+              color: quickSwitcher.previewItems.length > 0
+                && String(quickSwitcher.previewItems[0]).startsWith("#")
+                ? Qt.color(String(quickSwitcher.previewItems[0]))
+                : "transparent"
+              radius: 16
+            }
+
+            AnimatedImage {
+              anchors.fill: parent
+              visible: quickSwitcher.previewItems.length > 0
+                && !String(quickSwitcher.previewItems[0]).startsWith("#")
+                && WallpaperService.typeForSwitcherItem(
+                  String(quickSwitcher.previewItems[0]),
+                  WallpaperService.switcherApplyScope, root.targetScreen
+                ) === "image"
+              source: visible && quickSwitcher.previewImagesReady > 0
+                && (!root.isGifSource(String(quickSwitcher.previewItems[0]))
+                  || root.gifAnimationDelayElapsed)
+                ? String(quickSwitcher.previewItems[0]) : ""
+              fillMode: Image.PreserveAspectCrop
+              asynchronous: true
+              cache: true
+              playing: visible
+                && (!root.isGifSource(String(quickSwitcher.previewItems[0]))
+                  || root.gifAnimationDelayElapsed)
+            }
+
+            Column {
+              anchors.centerIn: parent
+              visible: quickSwitcher.previewItems.length > 0
+                && !String(quickSwitcher.previewItems[0]).startsWith("#")
+                && WallpaperService.typeForSwitcherItem(
+                  String(quickSwitcher.previewItems[0]),
+                  WallpaperService.switcherApplyScope, root.targetScreen
+                ) !== "image"
+              spacing: 8
+
+              Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: quickSwitcher.previewItems.length > 0
+                  ? WallpaperService.typeForSwitcherItem(
+                    String(quickSwitcher.previewItems[0]),
+                    WallpaperService.switcherApplyScope, root.targetScreen
+                  ).toUpperCase()
+                  : ""
+                color: Theme.surfaceText
+                font.family: Theme.fontFamily
+                font.pixelSize: 22
+                font.weight: Font.Bold
+              }
+
+              Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Wallpaper source")
+                color: Theme.surfaceVariantText
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeSmall
+              }
+            }
+
+            Rectangle {
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.bottom: parent.bottom
+              height: 46
+              radius: 0
+              color: Theme.withAlpha(Theme.surfaceContainer, 0.88)
+
+              Row {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                spacing: 8
+
+                Text {
+                  width: parent.width - currentType.width - 8
+                  height: parent.height
+                  verticalAlignment: Text.AlignVCenter
+                  text: quickSwitcher.previewItems.length > 0
+                    ? String(quickSwitcher.previewItems[0]).split("/").pop()
+                    : qsTr("No wallpaper selected")
+                  color: Theme.surfaceText
+                  font.family: Theme.fontFamily
+                  font.pixelSize: Theme.fontSizeSmall
+                  font.weight: Font.Medium
+                  elide: Text.ElideMiddle
+                }
+
+                Text {
+                  id: currentType
+                  height: parent.height
+                  verticalAlignment: Text.AlignVCenter
+                  text: quickSwitcher.previewItems.length > 0
+                    ? WallpaperService.typeForSwitcherItem(
+                      String(quickSwitcher.previewItems[0]),
+                      WallpaperService.switcherApplyScope, root.targetScreen
+                    ).toUpperCase()
+                    : ""
+                  color: Theme.primary
+                  font.family: Theme.fontFamily
+                  font.pixelSize: Theme.fontSizeSmall
+                  font.weight: Font.Bold
+                }
+              }
+            }
+          }
+
+          Rectangle {
+            width: 42
+            height: 52
+            anchors.verticalCenter: parent.verticalCenter
+            radius: 15
+            color: nextArrowMouse.containsMouse
+              ? Theme.withAlpha(Theme.primary, 0.22)
+              : Theme.withAlpha(Theme.surfaceContainerHigh, 0.78)
+            border.width: 1
+            border.color: Theme.withAlpha(Theme.primary, 0.28)
+            opacity: quickSwitcher.previewItems.length > 0 ? 1 : 0.4
+
+            Text {
+              anchors.centerIn: parent
+              text: "›"
+              color: Theme.surfaceText
+              font.pixelSize: 34
+              font.weight: Font.Light
+            }
+
+            MouseArea {
+              id: nextArrowMouse
+              anchors.fill: parent
+              enabled: quickSwitcher.previewItems.length > 0
+              hoverEnabled: true
+              cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+              onClicked: quickSwitcher.moveSelection(1)
+            }
+          }
+
+          Text {
+            anchors.centerIn: parent
+            visible: quickSwitcher.previewItems.length === 0
+            text: qsTr("No wallpapers available. Add a folder in the library.")
+            color: Theme.surfaceVariantText
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeSmall
+            horizontalAlignment: Text.AlignHCenter
+            width: parent.width - 40
+            wrapMode: Text.WordWrap
+          }
+        }
+
+        Row {
+          width: parent.width
+          height: 40
+          spacing: 10
+
+          Text {
+            width: parent.width - applyButton.width - 10
+            height: parent.height
+            verticalAlignment: Text.AlignVCenter
+            text: WallpaperService.error.length > 0
+              ? WallpaperService.error
+              : qsTr("← → Browse   ·   Shift Target   ·   Enter Apply   ·   Esc Close")
+            color: WallpaperService.error.length > 0
+              ? Theme.error : Theme.surfaceVariantText
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeSmall
+            elide: Text.ElideRight
+          }
+
+          Rectangle {
+            id: applyButton
+            width: 104
+            height: 36
+            radius: 12
+            color: quickSwitcher.previewItems.length > 0
+              ? (applyMouse.containsMouse
+                ? Theme.withAlpha(Theme.primary, 0.95)
+                : Theme.primary)
+              : Theme.withAlpha(Theme.surfaceContainerHigh, 0.5)
+            opacity: quickSwitcher.previewItems.length > 0 ? 1 : 0.5
+
+            Text {
+              anchors.centerIn: parent
+              text: qsTr("Apply")
+              color: Theme.onPrimary
+              font.family: Theme.fontFamily
+              font.pixelSize: Theme.fontSizeSmall
+              font.weight: Font.Bold
+            }
+
+            MouseArea {
+              id: applyMouse
+              anchors.fill: parent
+              enabled: quickSwitcher.previewItems.length > 0
+              hoverEnabled: true
+              cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+              onClicked: quickSwitcher.applySelection()
+            }
+          }
         }
       }
 
       Rectangle {
         id: switcherScopeMenu
-        width: switcherScopeButton.width
+        width: Math.min(quickHudPanel.width - 40, 240)
         height: scopeMenuColumn.implicitHeight + Theme.spaceXS * 2
-        x: switcherScopeButton.x
-        y: switcherScopeButton.y + switcherScopeButton.height + Theme.spaceXS
+        x: quickHudPanel.x + 20
+        y: quickHudPanel.y + 16 + 42 + 14 + 34 + 5
         visible: quickSwitcher.scopeMenuOpen
-        radius: Theme.cornerRadius
+        radius: 12
         color: Theme.surfaceContainer
         border.width: 1
-        border.color: Theme.withAlpha(Theme.outlineVariant, 0.8)
-        z: 3
+        border.color: Theme.withAlpha(Theme.primary, 0.45)
+        z: 5
 
         Column {
           id: scopeMenuColumn
@@ -1844,8 +2229,8 @@ PanelWindow {
             delegate: Rectangle {
               required property string modelData
               width: scopeMenuColumn.width
-              height: 36
-              radius: Theme.hoverRadius
+              height: 34
+              radius: 8
               color: switcherScopeRowMouse.containsMouse
                 ? Theme.withAlpha(Theme.primary, 0.2)
                 : WallpaperService.switcherApplyScope === modelData
@@ -1860,8 +2245,7 @@ PanelWindow {
 
               Text {
                 anchors.fill: parent
-                anchors.leftMargin: Theme.spaceS
-                anchors.rightMargin: Theme.spaceS
+                anchors.leftMargin: 10
                 verticalAlignment: Text.AlignVCenter
                 text: WallpaperService.targetLabelForScope(
                   modelData, root.targetScreen
@@ -1869,7 +2253,6 @@ PanelWindow {
                 color: Theme.surfaceText
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                elide: Text.ElideRight
               }
 
               MouseArea {
@@ -1892,166 +2275,6 @@ PanelWindow {
             }
           }
         }
-      }
-
-      Text {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: switcherScopeButton.bottom
-        anchors.topMargin: Theme.spaceXS
-        visible: quickSwitcher.visible && WallpaperService.error.length > 0
-        text: WallpaperService.error
-        color: Theme.error
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeSmall
-        elide: Text.ElideRight
-      }
-
-      Item {
-        id: switcherStage
-        x: parent.width * 0.075
-        y: parent.height * 0.14
-        width: parent.width * 0.85
-        height: parent.height * 0.72
-        clip: true
-
-        Item {
-          id: switcherCards
-          anchors.fill: parent
-          clip: true
-
-          Row {
-            id: switcherCardRow
-            width: implicitWidth
-            property real cardWidth: Math.min(switcherCards.width * 0.68, switcherCards.height * 1.7)
-            height: switcherCards.height
-            spacing: Theme.spaceM
-
-            Repeater {
-              model: quickSwitcher.previewItems
-
-              delegate: Item {
-                required property string modelData
-                required property int index
-                width: switcherCardRow.cardWidth
-                height: switcherCardRow.height
-                opacity: index === 0 ? 1 : 0.66
-
-                Rectangle {
-                  anchors.fill: parent
-                  radius: Theme.cornerRadius
-                  color: modelData.startsWith("#")
-                    ? Qt.color(modelData)
-                    : Theme.withAlpha(
-                      Theme.widgetBaseBackgroundColor,
-                      SettingsData.barWidgetTransparency
-                    )
-                  border.width: index === 0 ? 3 : 1
-                  border.color: index === 0
-                    ? Theme.primary
-                    : Theme.withAlpha(Theme.outlineVariant, 0.8)
-                  clip: true
-
-                  AnimatedImage {
-                    anchors.fill: parent
-                    source: index < quickSwitcher.previewImagesReady
-                      && !modelData.startsWith("#")
-                      && WallpaperService.typeForSwitcherItem(modelData,
-                        WallpaperService.switcherApplyScope, root.targetScreen) === "image"
-                      && (!root.isGifSource(modelData) || root.gifAnimationDelayElapsed)
-                      ? modelData
-                      : ""
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: true
-                    playing: !root.isGifSource(modelData) || root.gifAnimationDelayElapsed
-                  }
-
-                  Text {
-                    anchors.centerIn: parent
-                    visible: WallpaperService.typeForSwitcherItem(modelData,
-                      WallpaperService.switcherApplyScope, root.targetScreen) !== "image"
-                      && !modelData.startsWith("#")
-                    text: WallpaperService.typeForSwitcherItem(modelData,
-                      WallpaperService.switcherApplyScope, root.targetScreen).toUpperCase()
-                    color: Theme.surfaceText
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeMedium
-                    font.weight: Font.DemiBold
-                  }
-
-                  Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    height: 64
-                    color: Theme.withAlpha(
-                      Theme.widgetBaseBackgroundColor,
-                      SettingsData.barWidgetTransparency
-                    )
-
-                    Column {
-                      anchors.fill: parent
-                      anchors.margins: Theme.spaceM
-                      spacing: Theme.spaceXS
-
-                      Text {
-                        width: parent.width
-                        text: String(modelData).split("/").pop()
-                        color: Theme.surfaceText
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeMedium
-                        font.weight: Font.Medium
-                        elide: Text.ElideMiddle
-                      }
-
-                      Text {
-                        text: index === 0
-                          ? qsTr("Selected · Enter to apply")
-                          : qsTr("Click to select")
-                        color: Theme.surfaceVariantText
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeSmall
-                      }
-
-                    }
-                  }
-
-                  MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                      if (index === 0)
-                        quickSwitcher.applySelection()
-                      else
-                        quickSwitcher.moveSelection(index)
-                    }
-                  }
-
-                }
-              }
-            }
-          }
-        }
-
-      }
-
-      Text {
-        anchors.centerIn: switcherStage
-        visible: quickSwitcher.visible && quickSwitcher.previewItems.length === 0
-        text: qsTr("No wallpapers available. Add a folder in the library.")
-        color: Theme.surfaceText
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeMedium
-      }
-
-      Text {
-        anchors.left: switcherStage.left
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: parent.height * 0.075
-        text: qsTr("Swipe or ← → browse · Shift toggles target · Enter apply · Esc close")
-        color: Theme.surfaceText
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeMedium
       }
     }
 
@@ -2086,16 +2309,18 @@ PanelWindow {
         Rectangle {
           anchors.fill: parent
           anchors.margins: Theme.spaceXS
-          radius: 16
+          radius: 18
           clip: true
           color: parent.parent.selectedInStack
-            ? Theme.withAlpha(Theme.primary, 0.14)
+            ? Theme.withAlpha(Theme.primary, 0.22)
             : Theme.withAlpha(
               Theme.widgetBaseBackgroundColor,
               SettingsData.barWidgetTransparency * 0.72
             )
-          border.width: parent.parent.selectedInStack ? 1 : 0
-          border.color: Theme.primary
+          border.width: parent.parent.selectedInStack ? 1.5 : 0.5
+          border.color: parent.parent.selectedInStack
+            ? Theme.primary
+            : Theme.withAlpha(Theme.outlineVariant, 0.35)
 
 
 
@@ -2106,61 +2331,39 @@ PanelWindow {
           }
 
           Rectangle {
-            width: 86
-            height: 86
-            radius: width / 2
+            id: wallpaperThumbPreview
             anchors.top: parent.top
-            anchors.topMargin: 0
+            anchors.topMargin: 7
             anchors.horizontalCenter: parent.horizontalCenter
-            color: Theme.withAlpha(Theme.primary, 0.10)
-            border.width: 1
-            border.color: Theme.withAlpha(Theme.primary, 0.35)
-          }
-
-          Rectangle {
-            id: wallpaperThumbCircle
-            width: 76
-            height: 76
-            radius: 38
-            anchors.top: parent.top
-            anchors.topMargin: 5
-            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width - 12
+            height: 102
+            radius: 15
             color: Theme.surfaceContainerHigh
-            border.width: parent.parent.selectedInStack ? 2 : 1
+            border.width: parent.parent.selectedInStack ? 1.5 : 1
             border.color: parent.parent.selectedInStack
               ? Theme.primary
-              : Theme.withAlpha(Theme.outlineVariant, 0.75)
+              : Theme.withAlpha(Theme.outlineVariant, 0.65)
             clip: true
 
-            OpacityMask {
+            Image {
               anchors.fill: parent
-              cached: true
+              source: wallpaperThumbPreview.parent.parent.previewActivated
+                && WallpaperService.typeForSource(
+                  wallpaperThumbPreview.parent.parent.modelData
+                ) === "image"
+                ? wallpaperThumbPreview.parent.parent.modelData
+                : ""
+              fillMode: Image.PreserveAspectCrop
+              sourceSize: Qt.size(320, 180)
+              asynchronous: true
+              cache: false
+              opacity: status === Image.Ready ? 1 : 0
 
-              source: Image {
-                anchors.fill: parent
-                source: wallpaperThumbCircle.parent.parent.previewActivated
-                  && WallpaperService.typeForSource(wallpaperThumbCircle.parent.parent.modelData) === "image"
-                  ? wallpaperThumbCircle.parent.parent.modelData
-                  : ""
-                fillMode: Image.PreserveAspectCrop
-                sourceSize: Qt.size(128, 128)
-                asynchronous: true
-                cache: false
-                opacity: status === Image.Ready ? 1 : 0
-
-                Behavior on opacity {
-                  NumberAnimation {
-                    duration: 110
-                    easing.type: Theme.standardEasing
-                  }
+              Behavior on opacity {
+                NumberAnimation {
+                  duration: 110
+                  easing.type: Theme.standardEasing
                 }
-              }
-
-              maskSource: Rectangle {
-                width: 76
-                height: 76
-                radius: 38
-                color: "white"
               }
             }
 
@@ -2179,14 +2382,17 @@ PanelWindow {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
             anchors.bottomMargin: 4
-            height: 25
-            horizontalAlignment: Text.AlignHCenter
+            height: 30
+            horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
             text: String(parent.parent.modelData).split("/").pop()
             color: Theme.surfaceText
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
+            font.weight: Font.Medium
             elide: Text.ElideMiddle
           }
 

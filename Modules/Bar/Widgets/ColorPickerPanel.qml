@@ -234,7 +234,7 @@ Item {
             x: parent.width - width
             text: Math.round(root.alpha * 100) + "%"
             color: Theme.widgetTextColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
           }
         }
@@ -258,7 +258,7 @@ Item {
             width: parent.width - copyColorButton.width - 6
             height: parent.height
             text: root.hexColor(root.selectedColor)
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.widgetTextColor
             selectByMouse: true
@@ -306,7 +306,7 @@ Item {
               + Math.round(root.selectedColor.g * 255) + ", "
               + Math.round(root.selectedColor.b * 255)
             color: Theme.widgetInactiveIconColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall - 1
             elide: Text.ElideRight
             MouseArea {
@@ -321,7 +321,7 @@ Item {
             text: "HSV  " + Math.round(root.hue * 360) + ", "
               + Math.round(root.saturation * 100) + ", " + Math.round(root.value * 100)
             color: Theme.widgetInactiveIconColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall - 1
             elide: Text.ElideRight
             MouseArea {

@@ -93,7 +93,7 @@ BasePill {
         Text {
           text: root.temperatureText()
           color: root.temperatureColor()
-          font.family: Theme.monoFontFamily
+          font.family: Theme.fontFamily
           font.pixelSize: root.textSize()
           font.bold: true
           anchors.verticalCenter: parent.verticalCenter
@@ -110,7 +110,7 @@ BasePill {
           anchors.horizontalCenter: parent.horizontalCenter
           text: "TEMP"
           color: Theme.primary
-          font.family: Theme.monoFontFamily
+          font.family: Theme.fontFamily
           font.pixelSize: root.textSize()
         }
 
@@ -118,7 +118,7 @@ BasePill {
           anchors.horizontalCenter: parent.horizontalCenter
           text: root.temperatureText()
           color: root.temperatureColor()
-          font.family: Theme.monoFontFamily
+          font.family: Theme.fontFamily
           font.pixelSize: Math.round(root.textSize() * 0.7)
         }
       }

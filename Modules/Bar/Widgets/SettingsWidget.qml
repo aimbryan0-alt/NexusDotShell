@@ -358,13 +358,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.cornerRadius
-      color: Theme.withAlpha(
-        Theme.widgetBaseBackgroundColor,
-        typeof SettingsData !== "undefined" ? SettingsData.barWidgetTransparency : 0.65
-      )
+      radius: Theme.popupRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.withAlpha(Theme.primary, 0.34)
+      border.color: Theme.popupBorderColor
 
       Rectangle {
         anchors.fill: parent
@@ -393,29 +390,6 @@ BasePill {
         color: "transparent"
         border.width: 1
         border.color: Theme.withAlpha(Theme.outlineVariant, 0.16)
-      }
-
-      Rectangle {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.margins: 12
-        height: 2
-        radius: 1
-        color: Theme.primary
-        opacity: 0.72
-      }
-
-      Rectangle {
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: 12
-        anchors.bottomMargin: 12
-        width: 22
-        height: 2
-        radius: 1
-        color: Theme.tertiary
-        opacity: 0.55
       }
 
       Flickable {
@@ -452,16 +426,6 @@ BasePill {
             }
           }
 
-          Rectangle {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            width: 2
-            height: 8
-            radius: 1
-            color: Theme.tertiary
-            opacity: 0.8
-          }
-
           Column {
             anchors.left: parent.left
             anchors.leftMargin: 43
@@ -471,21 +435,19 @@ BasePill {
 
             Text {
               width: parent.width
-              text: "NEXUS // COMMAND CENTER"
+              text: "Central de controle"
               elide: Text.ElideRight
               color: Theme.primary
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeMedium
               font.weight: Font.DemiBold
-              font.letterSpacing: 1.0
             }
 
             Text {
               text: "SYSTEM CONTROL  /  LIVE TELEMETRY"
               color: Theme.widgetInactiveIconColor
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall - 2
-              font.letterSpacing: 0.7
             }
           }
 
@@ -512,7 +474,7 @@ BasePill {
               Text {
                 text: "LIVE"
                 color: Theme.secondary
-                font.family: Theme.monoFontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: 8
                 font.bold: true
                 anchors.verticalCenter: parent.verticalCenter
@@ -525,9 +487,8 @@ BasePill {
             anchors.top: parent.top
             text: "CLOSE  ×"
             color: Theme.primary
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall - 1
-            font.letterSpacing: 0.6
             MouseArea {
               anchors.fill: parent
               anchors.margins: -8
@@ -550,10 +511,9 @@ BasePill {
               anchors.verticalCenter: parent.verticalCenter
               text: "SYSTEM TELEMETRY"
               color: Theme.widgetInactiveIconColor
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall - 2
               font.weight: Font.DemiBold
-              font.letterSpacing: 0.8
             }
 
             Text {
@@ -561,9 +521,8 @@ BasePill {
               anchors.verticalCenter: parent.verticalCenter
               text: "RESOURCE STATUS"
               color: Theme.tertiary
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall - 3
-              font.letterSpacing: 0.5
             }
           }
 
@@ -658,7 +617,7 @@ BasePill {
                       text: modelData.label
                       elide: Text.ElideRight
                       color: Theme.widgetInactiveIconColor
-                      font.family: Theme.monoFontFamily
+                      font.family: Theme.fontFamily
                       font.pixelSize: Math.max(8, Theme.fontSizeSmall - 3)
                       font.weight: Font.DemiBold
                     }
@@ -667,7 +626,7 @@ BasePill {
                       Layout.alignment: Qt.AlignVCenter
                       text: modelData.value
                       color: modelData.tint
-                      font.family: Theme.monoFontFamily
+                      font.family: Theme.fontFamily
                       font.pixelSize: Math.max(9, Theme.fontSizeSmall - 1)
                       font.weight: Font.Bold
                     }
@@ -691,7 +650,7 @@ BasePill {
                     width: parent.width
                     text: modelData.description
                     color: Theme.widgetInactiveIconColor
-                    font.family: Theme.monoFontFamily
+                    font.family: Theme.fontFamily
                     font.pixelSize: Math.max(7, Theme.fontSizeSmall - 4)
                     elide: Text.ElideRight
                   }
@@ -710,10 +669,9 @@ BasePill {
             anchors.verticalCenter: parent.verticalCenter
             text: "DEVICE LINKS"
             color: Theme.widgetInactiveIconColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall - 2
             font.weight: Font.DemiBold
-            font.letterSpacing: 1.0
           }
 
           Text {
@@ -721,9 +679,8 @@ BasePill {
             anchors.verticalCenter: parent.verticalCenter
             text: "01  /  CONNECTION MATRIX"
             color: Theme.tertiary
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall - 2
-            font.letterSpacing: 0.5
           }
         }
 
@@ -1365,7 +1322,7 @@ BasePill {
                       anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
                       verticalAlignment: TextInput.AlignVCenter
                       color: Theme.surfaceText
-                      font.family: Theme.monoFontFamily
+                      font.family: Theme.fontFamily
                       font.pixelSize: Theme.fontSizeSmall
                       focus: true
                       onAccepted: BluetoothService.confirmRequest(BluetoothService.submitPinText(pinInput.text))
@@ -1581,7 +1538,7 @@ BasePill {
                 text: root.audioReady
                   ? Math.round(root.activeSink.audio.volume * 100) + "%" : "--"
                 color: Theme.widgetTextColor
-                font.family: Theme.monoFontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
               }
             }
@@ -1784,10 +1741,9 @@ BasePill {
               anchors.verticalCenter: parent.verticalCenter
               text: "POWER & DISPLAY"
               color: Theme.widgetInactiveIconColor
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall - 2
               font.weight: Font.DemiBold
-              font.letterSpacing: 1.0
             }
 
             Text {
@@ -1795,9 +1751,8 @@ BasePill {
               anchors.verticalCenter: parent.verticalCenter
               text: "02  /  DISPLAY & ENERGY"
               color: Theme.tertiary
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall - 2
-              font.letterSpacing: 0.5
             }
           }
 
@@ -1972,7 +1927,7 @@ BasePill {
                           anchors.verticalCenter: parent.verticalCenter
                           text: modelData.percent + "%"
                           color: Theme.widgetTextColor
-                          font.family: Theme.monoFontFamily
+                          font.family: Theme.fontFamily
                           font.pixelSize: Theme.fontSizeSmall - 1
                         }
 
@@ -2264,11 +2219,10 @@ BasePill {
 
             Text {
               anchors.verticalCenter: parent.verticalCenter
-              text: "NEXUS // LOCAL SESSION"
+              text: "Sessão"
               color: Theme.widgetInactiveIconColor
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall - 2
-              font.letterSpacing: 0.5
             }
 
             Row {
@@ -2291,9 +2245,8 @@ BasePill {
                   ? "SYSTEM READY" : "ATTENTION"
                 color: SettingsPanelService.errorMessage === "" && root.connectionError === ""
                   ? Theme.primary : Theme.error
-                font.family: Theme.monoFontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall - 2
-                font.letterSpacing: 0.5
               }
             }
           }

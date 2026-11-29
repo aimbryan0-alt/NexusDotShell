@@ -194,7 +194,7 @@ BasePill {
           radius: Theme.pillRadius
           color: win.activated
             ? Theme.withAlpha(Theme.primary, appIconMouse.containsMouse ? 0.2 : 0.12)
-            : (appIconMouse.containsMouse ? Theme.withAlpha(Theme.primary, 0.1) : "transparent")
+            : (appIconMouse.containsMouse ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity) : "transparent")
           border.width: appIconMouse.containsMouse ? 1 : 0
           border.color: Theme.withAlpha(Theme.primary, 0.38)
 
@@ -324,13 +324,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.cornerRadius
-      color: {
-        const transparency = typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.6
-        return Theme.withAlpha(Theme.surfaceContainer, transparency)
-      }
+      radius: Theme.tileRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.withAlpha(Theme.outline, 0.35)
+      border.color: Theme.popupBorderColor
 
       Row {
         id: hiddenAppsRow
@@ -402,13 +399,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.cornerRadius
-      color: Theme.withAlpha(
-        Theme.widgetBaseBackgroundColor,
-        typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.6
-      )
+      radius: Theme.tileRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.withAlpha(Theme.outline, 0.35)
+      border.color: Theme.popupBorderColor
 
       Column {
         id: appContextContent
@@ -490,7 +484,7 @@ BasePill {
           Rectangle {
             anchors.fill: parent
             radius: Theme.hoverRadius
-            color: moveOutMouse.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
+            color: moveOutMouse.containsMouse ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity) : "transparent"
           }
 
           DmsIcon {
@@ -539,7 +533,7 @@ BasePill {
             Rectangle {
               anchors.fill: parent
               radius: Theme.hoverRadius
-              color: scratchpadMouse.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
+              color: scratchpadMouse.containsMouse ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity) : "transparent"
             }
 
             DmsIcon {
@@ -666,12 +660,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.cornerRadius
-      color: Theme.withAlpha(
-        Theme.widgetBaseBackgroundColor,
-        typeof SettingsData !== "undefined" ? SettingsData.barWidgetTransparency : 0.65
-      )
-      border.width: 0
+      radius: Theme.tileRadius
+      color: Theme.popupSurfaceColor
+      border.width: 1
+      border.color: Theme.popupBorderColor
 
       Text {
         id: appTooltipTextItem

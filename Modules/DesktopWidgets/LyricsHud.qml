@@ -56,127 +56,144 @@ PanelWindow {
 
   Item {
     id: hud
-    width: 520
-    height: 190
+    width: 320
+    height: 326
 
     x: SettingsData.lyricsHudPosition === "right-center"
       || SettingsData.lyricsHudPosition === "bottom-right"
-      ? parent.width - width - 30 : 30
+      ? parent.width - width - 26 : 26
     y: SettingsData.lyricsHudPosition === "right-center"
       || SettingsData.lyricsHudPosition === "left-center"
       ? (parent.height - height) / 2
       : SettingsData.lyricsHudPosition === "top-left"
-        ? 30 : parent.height - height - 30
+        ? 26 : parent.height - height - 26
 
     Rectangle {
       anchors.fill: parent
-      radius: 18
-      color: Qt.rgba(7 / 255, 12 / 255, 20 / 255, 0.88)
+      radius: 32
+      color: Theme.withAlpha(Theme.surfaceDim, 0.91)
       border.width: 1
-      border.color: Theme.withAlpha(Theme.primary, 0.58)
+      border.color: Theme.withAlpha(Theme.primary, 0.48)
     }
 
     Rectangle {
-      width: 3
       anchors.left: parent.left
+      anchors.right: parent.right
       anchors.top: parent.top
-      anchors.bottom: parent.bottom
-      anchors.margins: 18
-      radius: 2
-      color: Theme.primary
-      opacity: 0.9
+      anchors.margins: 1
+      height: 1
+      radius: 1
+      color: Theme.withAlpha(Theme.surfaceText, 0.16)
     }
 
-    Row {
+    Column {
       anchors.fill: parent
-      anchors.margins: 20
-      spacing: 18
+      anchors.margins: 17
+      spacing: 8
 
-      ClippingRectangle {
-        width: 136
-        height: 136
-        radius: 16
-        color: Theme.surfaceContainerHigh
+      Row {
+        width: parent.width
+        height: 20
+        spacing: 8
 
-        Image {
-          id: coverImage
-          anchors.fill: parent
-          source: root.artworkUrl
-          fillMode: Image.PreserveAspectCrop
-          asynchronous: true
-          cache: true
-          mipmap: true
-          smooth: true
-          visible: status === Image.Ready
+        Rectangle {
+          width: 7
+          height: 7
+          radius: 4
+          anchors.verticalCenter: parent.verticalCenter
+          color: LyricsService.state === "ready"
+            ? Theme.primary : Theme.surfaceVariantText
         }
 
         Text {
-          anchors.centerIn: parent
-          text: "♫"
+          width: parent.width - 58
+          anchors.verticalCenter: parent.verticalCenter
+          text: "Letras"
           color: Theme.primary
-          font.pixelSize: 30
-          visible: coverImage.status !== Image.Ready
+          font.family: Theme.fontFamily
+          font.pixelSize: 9
+          font.weight: Font.DemiBold
+          elide: Text.ElideRight
+        }
+
+        Text {
+          text: "⌖"
+          anchors.verticalCenter: parent.verticalCenter
+          color: Theme.surfaceVariantText
+          font.pixelSize: 16
+
+          MouseArea {
+            anchors.fill: parent
+            anchors.margins: -7
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+              const positions = ["right-center", "left-center", "bottom-right", "bottom-left"]
+              const index = positions.indexOf(SettingsData.lyricsHudPosition)
+              SettingsData.set("lyricsHudPosition", positions[(index + 1) % positions.length])
+            }
+          }
+        }
+
+        Text {
+          text: "×"
+          anchors.verticalCenter: parent.verticalCenter
+          color: Theme.surfaceVariantText
+          font.pixelSize: 19
+
+          MouseArea {
+            anchors.fill: parent
+            anchors.margins: -7
+            cursorShape: Qt.PointingHandCursor
+            onClicked: SettingsData.set("lyricsHudEnabled", false)
+          }
+        }
+      }
+
+      Item {
+        width: parent.width
+        height: 105
+
+        ClippingRectangle {
+          width: 88
+          height: 88
+          anchors.centerIn: parent
+          radius: 20
+          color: Theme.withAlpha(Theme.primaryContainer, 0.48)
+
+          Image {
+            id: coverImage
+            anchors.fill: parent
+            source: root.artworkUrl
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: true
+            mipmap: true
+            smooth: true
+            visible: status === Image.Ready
+          }
+
+          Text {
+            anchors.centerIn: parent
+            text: "♫"
+            color: Theme.primary
+            font.pixelSize: 34
+            visible: coverImage.status !== Image.Ready
+          }
         }
       }
 
       Column {
-        width: parent.width - 136 - parent.spacing
-        spacing: 5
-
-        Row {
-          width: parent.width
-          height: 17
-          spacing: 8
-
-          Text {
-            width: parent.width - positionButton.width - closeButton.width - 20
-            text: "NEXUS // LIVE LYRICS"
-            color: Theme.primary
-            font.family: Theme.monoFontFamily
-            font.pixelSize: 10
-            font.weight: Font.DemiBold
-            font.letterSpacing: 0.8
-            elide: Text.ElideRight
-          }
-
-          Text {
-            id: positionButton
-            text: "⌖"
-            color: Theme.surfaceVariantText
-            font.pixelSize: 16
-            MouseArea {
-              anchors.fill: parent
-              anchors.margins: -5
-              cursorShape: Qt.PointingHandCursor
-              onClicked: {
-                const positions = ["right-center", "left-center", "bottom-right", "bottom-left"]
-                const index = positions.indexOf(SettingsData.lyricsHudPosition)
-                SettingsData.set("lyricsHudPosition", positions[(index + 1) % positions.length])
-              }
-            }
-          }
-
-          Text {
-            id: closeButton
-            text: "×"
-            color: Theme.surfaceVariantText
-            font.pixelSize: 18
-            MouseArea {
-              anchors.fill: parent
-              anchors.margins: -5
-              cursorShape: Qt.PointingHandCursor
-              onClicked: SettingsData.set("lyricsHudEnabled", false)
-            }
-          }
-        }
+        width: parent.width
+        spacing: 3
 
         Text {
           width: parent.width
           text: root.trackTitle
           color: Theme.surfaceText
           font.family: Theme.fontFamily
-          font.pixelSize: 13
+          font.pixelSize: 14
           font.weight: Font.DemiBold
+          horizontalAlignment: Text.AlignHCenter
           elide: Text.ElideRight
         }
 
@@ -185,58 +202,73 @@ PanelWindow {
           text: root.trackArtist
           color: Theme.surfaceVariantText
           font.family: Theme.fontFamily
-          font.pixelSize: 10
+          font.pixelSize: 11
+          horizontalAlignment: Text.AlignHCenter
           elide: Text.ElideRight
         }
+      }
 
-        Rectangle {
-          width: parent.width
-          height: 1
-          color: Theme.withAlpha(Theme.primary, 0.22)
+      Rectangle {
+        width: parent.width
+        height: 1
+        color: Theme.withAlpha(Theme.primary, 0.22)
+      }
+
+      Item {
+        width: parent.width
+        height: 67
+
+        Column {
+          anchors.centerIn: parent
+          width: parent.width - 8
+          spacing: 5
+
+          Text {
+            width: parent.width
+            text: LyricsService.state === "ready"
+              ? (root.currentLyric || "Aguardando a próxima linha…")
+              : LyricsService.state === "loading"
+                ? "Procurando letras…"
+                : LyricsService.state === "instrumental"
+                  ? "Faixa instrumental"
+                  : "Letras indisponíveis"
+            color: Theme.surfaceText
+            font.family: Theme.fontFamily
+            font.pixelSize: 15
+            font.weight: Font.DemiBold
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
+          }
+
+          Text {
+            width: parent.width
+            visible: root.nextLyric !== ""
+            text: root.nextLyric
+            color: Theme.withAlpha(Theme.surfaceVariantText, 0.78)
+            font.family: Theme.fontFamily
+            font.pixelSize: 10
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            maximumLineCount: 1
+          }
         }
+      }
+
+      Item {
+        width: parent.width
+        height: 15
 
         Text {
-          width: parent.width
-          height: 30
+          anchors.centerIn: parent
           text: LyricsService.state === "ready"
-            ? (root.currentLyric || "Aguardando a próxima linha…")
-            : LyricsService.state === "loading"
-              ? "Buscando letras…"
-              : LyricsService.state === "instrumental"
-                ? "Faixa instrumental"
-                : "Letras ainda não disponíveis"
-          color: Theme.surfaceText
-          font.family: "serif"
-          font.italic: true
-          font.pixelSize: 18
-          font.weight: Font.DemiBold
-          wrapMode: Text.WordWrap
-          elide: Text.ElideRight
-          maximumLineCount: 2
-        }
-
-        Text {
-          width: parent.width
-          height: 24
-          visible: root.nextLyric !== ""
-          text: root.nextLyric
-          color: Theme.withAlpha(Theme.surfaceVariantText, 0.76)
-          font.family: "serif"
-          font.italic: true
-          font.pixelSize: 13
-          wrapMode: Text.WordWrap
-          elide: Text.ElideRight
-          maximumLineCount: 1
-        }
-
-        Text {
-          width: parent.width
-          text: LyricsService.synced ? "●  SYNCED LYRICS" : "●  PLAIN LYRICS"
+            ? (LyricsService.synced ? "●  SYNCED" : "●  LYRICS")
+            : LyricsService.state === "loading" ? "◌  SEARCHING" : "●  NEXUS"
           color: Theme.withAlpha(Theme.primary, 0.9)
-          font.family: Theme.monoFontFamily
+          font.family: Theme.fontFamily
           font.pixelSize: 8
-          font.letterSpacing: 0.7
-          visible: LyricsService.state === "ready"
         }
       }
     }

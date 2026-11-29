@@ -26,48 +26,25 @@ BasePill {
 
   content: Component {
     Item {
-      implicitWidth: 30
-      implicitHeight: 26
+      implicitWidth: 34
+      implicitHeight: 28
 
+      // Material 3 tonal mark: primaryContainer pill with the Nexus glyph.
       Rectangle {
         id: nexusMark
         anchors.centerIn: parent
-        width: 26
-        height: 26
-        radius: 9
-        color: Theme.withAlpha(Theme.primaryContainer, 0.72)
-        border.width: 1
-        border.color: Theme.withAlpha(Theme.primary, 0.88)
-
-        Rectangle {
-          anchors.fill: parent
-          anchors.margins: 2
-          radius: 7
-          color: "transparent"
-          border.width: 1
-          border.color: Theme.withAlpha(Theme.surfaceBright, 0.30)
-        }
+        width: 32
+        height: 24
+        radius: height / 2
+        color: Theme.primaryContainer
 
         Text {
           anchors.centerIn: parent
           text: "結"
-          color: Theme.primary
+          color: Theme.onPrimaryContainer
           font.family: "Noto Sans CJK JP"
-          font.pixelSize: 16
+          font.pixelSize: 15
           font.weight: Font.DemiBold
-        }
-
-        Rectangle {
-          anchors.right: parent.right
-          anchors.top: parent.top
-          anchors.rightMargin: 2
-          anchors.topMargin: 2
-          width: 5
-          height: 5
-          radius: 2.5
-          color: Theme.tertiary
-          border.width: 1
-          border.color: Theme.primaryContainer
         }
       }
     }

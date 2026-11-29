@@ -168,6 +168,10 @@ Singleton {
 
   readonly property color inverseSurface: getMatugenColor("inverse_surface", "#e0e3e2")
   readonly property color inversePrimary: getMatugenColor("inverse_primary", "#056a66")
+  readonly property color onPrimaryContainer: getMatugenColor("on_primary_container", "#9ff2ec")
+  readonly property color onSecondaryContainer: getMatugenColor("on_secondary_container", "#cae9e6")
+  readonly property color onTertiaryContainer: getMatugenColor("on_tertiary_container", "#f1dbff")
+  readonly property color onError: getMatugenColor("on_error", "#690005")
   readonly property color shadow: Qt.rgba(0, 0, 0, 0.4)
   readonly property color scrim: getMatugenColor("scrim", "#000000")
 
@@ -252,6 +256,13 @@ Singleton {
   readonly property real hoverRadius: cornerRadius * 0.55
   readonly property real hoverVerticalInset: spaceXS - spaceXXS / 2
   readonly property int pillRadius: 999
+  // Rounded-square tiles (dock items, list rows): one step above cornerRadius.
+  readonly property real tileRadius: Math.round(cornerRadius * 1.5)
+  // Large Material 3 container (popups, cards, desktop widgets).
+  readonly property int popupRadius: 28
+  readonly property real popupAlpha: Math.max(0.86, typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.86)
+  readonly property color popupSurfaceColor: withAlpha(surfaceContainer, popupAlpha)
+  readonly property color popupBorderColor: withAlpha(outlineVariant, 0.5)
 
   readonly property int barThickness: 44
   readonly property int barHeight: 44
@@ -286,6 +297,17 @@ Singleton {
   readonly property int mediumDuration: 250
   readonly property int longDuration: 400
   readonly property int standardEasing: Easing.OutCubic
+  readonly property int emphasizedDuration: 500
+
+  // Material 3 motion curves for `easing.type: Easing.BezierSpline`.
+  readonly property var standardCurve: [0.2, 0.0, 0.0, 1.0, 1.0, 1.0]
+  readonly property var emphasizedCurve: [0.05, 0.0, 2 / 15, 0.06, 1 / 6, 0.4, 5 / 24, 0.82, 0.25, 1.0, 1.0, 1.0]
+  readonly property var emphasizedDecelCurve: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]
+
+  // Material 3 state-layer opacities (see Common/StateLayer.qml).
+  readonly property real stateHoverOpacity: 0.08
+  readonly property real stateFocusOpacity: 0.10
+  readonly property real statePressedOpacity: 0.12
 
   // ---- icon resolution helpers -----------------------------------------------
   function themedIconPath(name) {

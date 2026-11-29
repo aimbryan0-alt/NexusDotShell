@@ -64,10 +64,9 @@ BasePill {
             anchors.verticalCenter: parent.verticalCenter
             text: ClockService.timeString
             color: Theme.primary
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: root.textSize()
             font.bold: true
-            font.letterSpacing: 0.35
             Behavior on color {
               ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
             }
@@ -87,7 +86,7 @@ BasePill {
               anchors.bottomMargin: Theme.hoverVerticalInset
               radius: Theme.hoverRadius
               color: wallpaperButtonMouse.containsMouse
-                ? Theme.withAlpha(Theme.primary, 0.12)
+                ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity)
                 : "transparent"
               Behavior on color {
                 ColorAnimation { duration: 140; easing.type: Easing.OutCubic }
@@ -125,14 +124,14 @@ BasePill {
           Text {
             text: ClockService.dateString
             color: Theme.widgetInactiveIconColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Math.round(root.textSize() * 0.76)
           }
 
           Text {
             text: ClockService.weekdayString
-            color: Theme.withAlpha(Theme.primary, 0.76)
-            font.family: Theme.monoFontFamily
+            color: Theme.tertiary
+            font.family: Theme.fontFamily
             font.pixelSize: Math.round(root.textSize() * 0.74)
           }
         }
@@ -143,7 +142,7 @@ BasePill {
         width: 1
         height: Math.round(root.widgetThickness * 0.55)
         anchors.verticalCenter: parent.verticalCenter
-        color: Theme.withAlpha(Theme.outline, 0.25)
+        color: Theme.outlineVariant
       }
 
       Item {
@@ -193,22 +192,18 @@ BasePill {
         height: weatherRow.implicitHeight + Theme.spaceS
 
         Rectangle {
+          id: weatherChip
           anchors.fill: parent
           radius: height / 2
-          color: weatherMa.containsMouse
-            ? Theme.withAlpha(Theme.primary, 0.14)
-            : Theme.withAlpha(Theme.nestedSurface, 0.58)
-          border.width: 1
-          border.color: Theme.withAlpha(
-            weatherMa.containsMouse ? Theme.primary : Theme.outlineVariant,
-            weatherMa.containsMouse ? 0.48 : 0.24
-          )
-          Behavior on color {
-            ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
-          }
-          Behavior on border.color {
-            ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
-          }
+          color: Theme.secondaryContainer
+        }
+
+        StateLayer {
+          anchors.fill: parent
+          radius: weatherChip.radius
+          stateColor: Theme.onSecondaryContainer
+          hovered: weatherMa.containsMouse
+          pressed: weatherMa.pressed
         }
 
         Row {
@@ -220,7 +215,7 @@ BasePill {
             anchors.verticalCenter: parent.verticalCenter
             name: WeatherService.weatherIcon(WeatherService.weather.wCode, WeatherService.weather.isDay)
             size: Math.round(root.textSize() * 0.9)
-            color: Theme.widgetIconColor
+            color: Theme.onSecondaryContainer
             Behavior on color {
               ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
             }
@@ -229,8 +224,8 @@ BasePill {
           Text {
             anchors.verticalCenter: parent.verticalCenter
             text: WeatherService.currentTempText()
-            color: Theme.widgetTextColor
-            font.family: Theme.monoFontFamily
+            color: Theme.onSecondaryContainer
+            font.family: Theme.fontFamily
             font.pixelSize: Math.round(root.textSize() * 0.85)
             font.bold: true
           }

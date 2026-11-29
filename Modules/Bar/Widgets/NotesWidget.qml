@@ -880,7 +880,7 @@ BasePill {
             height: 36
             anchors.verticalCenter: parent.verticalCenter
             radius: Theme.hoverRadius
-            color: expandMouse.containsMouse ? Theme.withAlpha(Theme.primary, 0.14) : "transparent"
+            color: expandMouse.containsMouse ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity) : "transparent"
 
             DmsIcon {
               anchors.centerIn: parent
@@ -1031,7 +1031,7 @@ BasePill {
             height: 38
             anchors.verticalCenter: parent.verticalCenter
             radius: Theme.hoverRadius
-            color: newMouse.containsMouse ? Theme.withAlpha(Theme.primary, 0.14) : "transparent"
+            color: newMouse.containsMouse ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity) : "transparent"
 
             DmsIcon {
               anchors.centerIn: parent
@@ -1148,7 +1148,7 @@ BasePill {
             radius: Theme.hoverRadius
             color: root.nvimLineNumbersEnabled()
               ? Theme.withAlpha(Theme.primary, 0.16)
-              : (lineNumberMouse.containsMouse ? Theme.withAlpha(Theme.primary, 0.1) : "transparent")
+              : (lineNumberMouse.containsMouse ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity) : "transparent")
 
             Text {
               id: optionsText
@@ -1175,7 +1175,7 @@ BasePill {
             height: 36
             anchors.verticalCenter: parent.verticalCenter
             radius: Theme.hoverRadius
-            color: searchOptionsMouse.containsMouse ? Theme.withAlpha(Theme.primary, 0.1) : "transparent"
+            color: searchOptionsMouse.containsMouse ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity) : "transparent"
 
             Text {
               id: searchOptionsText

@@ -99,7 +99,7 @@ Rectangle {
 
     Text {
       text: root.daily ? root.minMaxTempText : root.tempText
-      font.family: Theme.monoFontFamily
+      font.family: Theme.fontFamily
       font.pixelSize: Theme.fontSizeSmall + 1
       color: root.isCurrent ? Theme.primary : Theme.surfaceText
       font.weight: Font.DemiBold
@@ -119,7 +119,7 @@ Rectangle {
       }
       Text {
         text: qsTr("%1 · %2").arg(root.precipitationText).arg(WeatherService.formatRain(root.forecastData.precipitationMm))
-        font.family: Theme.monoFontFamily
+        font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall - 3
         color: Theme.withAlpha(Theme.surfaceText, 0.68)
         anchors.verticalCenter: parent.verticalCenter
@@ -128,7 +128,7 @@ Rectangle {
 
     Text {
       text: qsTr("Sensação %1").arg(root.feelsLikeText)
-      font.family: Theme.monoFontFamily
+      font.family: Theme.fontFamily
       font.pixelSize: Theme.fontSizeSmall - 2
       color: root.isCurrent ? Theme.primary : Theme.withAlpha(Theme.surfaceText, 0.7)
       anchors.horizontalCenter: parent.horizontalCenter
@@ -155,7 +155,7 @@ Rectangle {
 
           Text {
             text: modelData.text
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall - 3
             color: Theme.withAlpha(Theme.surfaceText, 0.6)
             anchors.verticalCenter: parent.verticalCenter

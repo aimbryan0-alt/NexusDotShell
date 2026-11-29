@@ -77,12 +77,10 @@ PopupWindow {
   Rectangle {
     id: popupBg
     anchors.fill: parent
-    radius: Theme.cornerRadius
-    color: Theme.withAlpha(
-      Theme.widgetBaseBackgroundColor,
-      typeof SettingsData !== "undefined" ? SettingsData.barWidgetTransparency : 0.65
-    )
-    border.width: 0
+    radius: Theme.popupRadius
+    color: Theme.popupSurfaceColor
+    border.width: 1
+    border.color: Theme.popupBorderColor
 
     Column {
       id: column
@@ -95,25 +93,16 @@ PopupWindow {
         height: 30
         spacing: Theme.spaceS
 
-        Rectangle {
-          width: 3
-          height: 22
-          radius: 1
-          color: Theme.secondary
-          anchors.verticalCenter: parent.verticalCenter
-        }
-
         Column {
           anchors.verticalCenter: parent.verticalCenter
           spacing: 0
 
           Text {
-            text: "NEXUS // ATMOS"
+            text: "Clima"
             color: Theme.secondary
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
             font.bold: true
-            font.letterSpacing: 1.1
           }
 
           Text {
@@ -131,7 +120,7 @@ PopupWindow {
           anchors.verticalCenter: parent.verticalCenter
           text: WeatherService.weather.loading ? "SYNC…" : "LIVE / WX"
           color: Theme.withAlpha(Theme.secondary, 0.9)
-          font.family: Theme.monoFontFamily
+          font.family: Theme.fontFamily
           font.pixelSize: Theme.fontSizeSmall - 2
         }
       }
@@ -145,16 +134,6 @@ PopupWindow {
         color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.6)
         border.width: 1
         border.color: Theme.withAlpha(Theme.secondary, 0.28)
-
-        Rectangle {
-          anchors.left: parent.left
-          anchors.top: parent.top
-          anchors.bottom: parent.bottom
-          width: 2
-          radius: 1
-          color: Theme.secondary
-          opacity: 0.86
-        }
 
         Item {
           anchors.fill: parent
@@ -179,7 +158,7 @@ PopupWindow {
               Text {
                 text: WeatherService.currentTempText()
                 color: Theme.surfaceText
-                font.family: Theme.monoFontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeMedium * 2.3
                 font.weight: Font.Light
               }
@@ -241,7 +220,7 @@ PopupWindow {
                   Text {
                     text: modelData.value
                     color: Theme.surfaceText
-                    font.family: Theme.monoFontFamily
+                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeMedium
                   }
                 }
@@ -316,7 +295,7 @@ PopupWindow {
               width: parent.width / 3
               text: modelData
               color: Theme.primary
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall
               horizontalAlignment: Text.AlignHCenter
             }
@@ -393,7 +372,7 @@ PopupWindow {
           width: 36
           height: 36
           radius: Theme.pillRadius
-          color: refreshMa.containsMouse ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
+          color: refreshMa.containsMouse ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity) : "transparent"
           DmsIcon {
             anchors.centerIn: parent
             name: "refresh"

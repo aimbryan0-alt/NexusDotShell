@@ -50,7 +50,6 @@ Item {
         ? root.textSize + 5
         : root.textSize
       font.weight: LyricsService.synced && index === LyricsService.activeIndex ? Font.DemiBold : Font.Normal
-      font.letterSpacing: 0.25
       lineHeight: 1.18
       lineHeightMode: Text.ProportionalHeight
       wrapMode: Text.Wrap

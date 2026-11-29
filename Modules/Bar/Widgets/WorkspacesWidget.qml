@@ -8,8 +8,8 @@ import qs.Modules.Bar.Widgets
 import qs.Services
 
 // Workspace switcher. Renders a numbered circle per known workspace; the
-// active one is filled with primary, occupied ones get a stronger tone, and
-// empty ones are dimmed. Reads state through the compositor-agnostic
+// active one stretches into a primary pill, occupied ones use the
+// secondaryContainer tone, and empty ones are plain text with a state layer. Reads state through the compositor-agnostic
 // WorkspacesService.
 BasePill {
   id: root
@@ -138,10 +138,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.cornerRadius
-      color: Theme.withAlpha(Theme.widgetBaseBackgroundColor, typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.6)
+      radius: Theme.tileRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.withAlpha(Theme.outline, 0.35)
+      border.color: Theme.popupBorderColor
 
       Flickable {
         anchors.fill: parent
@@ -373,10 +373,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.cornerRadius
-      color: Theme.withAlpha(Theme.widgetBaseBackgroundColor, typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.6)
+      radius: Theme.tileRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.withAlpha(Theme.outline, 0.35)
+      border.color: Theme.popupBorderColor
 
       Column {
         anchors.fill: parent
@@ -503,84 +503,72 @@ BasePill {
 
   content: Component {
     Row {
-      spacing: 5
+      spacing: Theme.spaceXS
 
       Repeater {
         model: WorkspacesService.workspaceIds
 
-        delegate: Rectangle {
+        delegate: Item {
+          id: wsItem
           required property int modelData
           readonly property bool isActive: modelData === root.activeId
           readonly property bool isOccupied: WorkspacesService.occupiedIds.indexOf(modelData) !== -1
           readonly property bool isHovered: workspaceMouseArea.containsMouse
 
-          width: isActive ? 34 : 27
-          height: 26
+          width: isActive ? 44 : 28
+          height: 28
           anchors.verticalCenter: parent.verticalCenter
-          radius: height / 2
-          color: isActive
-            ? Theme.withAlpha(Theme.primary, 0.22)
-            : (isHovered
-              ? Theme.withAlpha(Theme.primary, 0.13)
-              : (isOccupied
-                ? Theme.withAlpha(Theme.surfaceContainerHighest, 0.76)
-                : Theme.withAlpha(Theme.surfaceVariant, 0.22)))
-          border.width: isActive ? 1.2 : (isHovered ? 1 : (isOccupied ? 0.6 : 0))
-          border.color: isActive
-            ? Theme.withAlpha(Theme.primary, 0.92)
-            : (isHovered
-              ? Theme.withAlpha(Theme.primary, 0.48)
-              : Theme.withAlpha(Theme.tertiary, isOccupied ? 0.28 : 0))
-          opacity: isActive ? 1.0 : (isOccupied ? 0.88 : 0.58)
 
+          // Active workspace stretches into a pill (M3 emphasized motion).
           Behavior on width {
             NumberAnimation {
-              duration: 150
-              easing.type: Easing.OutCubic
+              duration: Theme.emphasizedDuration
+              easing.type: Easing.BezierSpline
+              easing.bezierCurve: Theme.emphasizedCurve
             }
           }
-          Behavior on color {
-            ColorAnimation {
-              duration: 150
-              easing.type: Easing.OutCubic
+
+          Rectangle {
+            id: wsBackground
+            anchors.fill: parent
+            radius: height / 2
+            color: wsItem.isActive
+              ? Theme.primary
+              : (wsItem.isOccupied ? Theme.secondaryContainer : "transparent")
+
+            Behavior on color {
+              ColorAnimation {
+                duration: Theme.mediumDuration
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.standardCurve
+              }
             }
           }
-          Behavior on border.color {
-            ColorAnimation { duration: 150 }
-          }
-          Behavior on opacity {
-            NumberAnimation {
-              duration: 150
-              easing.type: Easing.OutCubic
-            }
+
+          StateLayer {
+            anchors.fill: parent
+            radius: wsBackground.radius
+            stateColor: wsItem.isActive
+              ? Theme.primaryText
+              : (wsItem.isOccupied ? Theme.onSecondaryContainer : Theme.surfaceText)
+            hovered: wsItem.isHovered
+            pressed: workspaceMouseArea.pressed
           }
 
           Text {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -1
-            text: String(modelData).padStart(2, "0")
-            color: isActive ? Theme.primary : Theme.withAlpha(Theme.surfaceText, isOccupied ? 0.96 : 0.76)
-            font.family: Theme.monoFontFamily
-            font.pixelSize: Math.max(10, Theme.fontSizeSmall - 1)
-            font.bold: isActive || isOccupied
-            font.letterSpacing: isActive ? 0.35 : 0
-            opacity: isActive ? 1.0 : 0.95
-          }
+            text: String(modelData)
+            color: wsItem.isActive
+              ? Theme.primaryText
+              : (wsItem.isOccupied
+                ? Theme.onSecondaryContainer
+                : Theme.withAlpha(Theme.surfaceVariantText, 0.72))
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeSmall
+            font.weight: wsItem.isActive ? Font.Bold : Font.Medium
 
-          Rectangle {
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottomMargin: 3
-            width: isActive ? 11 : (isOccupied ? 6 : 3)
-            height: 2
-            radius: 1
-            color: isActive ? Theme.primary : Theme.tertiary
-            opacity: isActive ? 1.0 : (isOccupied ? 0.72 : (isHovered ? 0.42 : 0))
-            Behavior on width {
-              NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
-            }
-            Behavior on opacity {
-              NumberAnimation { duration: 140 }
+            Behavior on color {
+              ColorAnimation { duration: Theme.mediumDuration }
             }
           }
 
@@ -595,7 +583,7 @@ BasePill {
             onClicked: function(mouse) {
               mouse.accepted = true
               if (mouse.button === Qt.RightButton) {
-                  if (!isActive)
+                  if (!wsItem.isActive)
                       root.togglePreview(Number(modelData), parent)
                   return
               }

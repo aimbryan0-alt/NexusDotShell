@@ -40,32 +40,21 @@ BasePill {
   }
 
   content: Component {
-    Row {
-      spacing: 0
-      anchors.verticalCenter: parent.verticalCenter
+    Item {
+      implicitWidth: 30
+      implicitHeight: 30
 
       Rectangle {
-        width: 34
-        height: 34
-        radius: width / 2
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.fill: parent
+        radius: 9
         color: Theme.withAlpha(Theme.primary, 0.10)
         border.width: 1
-        border.color: Theme.withAlpha(Theme.primary, 0.28)
-      }
-
-      Rectangle {
-        width: 28
-        height: 28
-        radius: width / 2
+        border.color: Theme.withAlpha(Theme.primary, 0.55)
         clip: true
-        color: Theme.withAlpha(Theme.primary, 0.12)
-        border.width: 1
-        border.color: Theme.withAlpha(Theme.primary, 0.38)
-        anchors.verticalCenter: parent.verticalCenter
 
         OpacityMask {
           anchors.fill: parent
+          anchors.margins: 2
           visible: root.currentImage !== ""
           cached: true
 
@@ -80,9 +69,9 @@ BasePill {
           }
 
           maskSource: Rectangle {
-            width: 28
-            height: 28
-            radius: 14
+            width: 26
+            height: 26
+            radius: 7
             color: "white"
           }
         }
@@ -98,16 +87,15 @@ BasePill {
         Rectangle {
           anchors.right: parent.right
           anchors.bottom: parent.bottom
+          anchors.margins: 3
           width: 5
           height: 5
-          radius: 3
-          color: Theme.primary
+          radius: 2
+          color: Theme.tertiary
           border.width: 1
           border.color: Theme.surface
         }
       }
-
-
     }
   }
 }

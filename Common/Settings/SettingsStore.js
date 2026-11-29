@@ -3,7 +3,7 @@
 .import "./SettingsSpec.js" as SpecModule
 .import "./SpecUtil.js" as Util
 
-var CONFIG_VERSION = 1;
+var CONFIG_VERSION = 18;
 
 function parse(root, jsonObj) {
     var SPEC = SpecModule.SPEC;
@@ -329,6 +329,53 @@ function migrateToVersion(obj, targetVersion) {
         settings.barLeftWidgets = leftForLayout;
         settings.barCenterWidgets = centerForLayout;
         settings.barRightWidgets = rightForLayout;
+    }
+    if (currentVersion < 18) {
+        // Centralize Nexus Core and battery. Remove the standalone
+        // temperature pill from the bar; temperature remains available
+        // inside System Monitor.
+        var leftForV18 = Array.isArray(settings.barLeftWidgets)
+            ? settings.barLeftWidgets.slice()
+            : Util.cloneDef(SpecModule.SPEC["barLeftWidgets"].def);
+        var centerForV18 = Array.isArray(settings.barCenterWidgets)
+            ? settings.barCenterWidgets.slice()
+            : Util.cloneDef(SpecModule.SPEC["barCenterWidgets"].def);
+        var rightForV18 = Array.isArray(settings.barRightWidgets)
+            ? settings.barRightWidgets.slice()
+            : Util.cloneDef(SpecModule.SPEC["barRightWidgets"].def);
+
+        var nexusEntryV18 = null;
+        var batteryEntryV18 = null;
+        var listsV18 = [leftForV18, centerForV18, rightForV18];
+
+        listsV18.forEach(function(list) {
+            for (var i = list.length - 1; i >= 0; i--) {
+                var widget = list[i];
+                if (!widget) continue;
+
+                if (widget.id === "controlCenterButton") {
+                    if (!nexusEntryV18) nexusEntryV18 = widget;
+                    list.splice(i, 1);
+                } else if (widget.id === "battery") {
+                    if (!batteryEntryV18) batteryEntryV18 = widget;
+                    list.splice(i, 1);
+                } else if (widget.id === "cpuTemperature") {
+                    list.splice(i, 1);
+                }
+            }
+        });
+
+        if (!nexusEntryV18)
+            nexusEntryV18 = { id: "controlCenterButton", enabled: true };
+        if (!batteryEntryV18)
+            batteryEntryV18 = { id: "battery", enabled: true };
+
+        centerForV18.push(nexusEntryV18);
+        centerForV18.push(batteryEntryV18);
+
+        settings.barLeftWidgets = leftForV18;
+        settings.barCenterWidgets = centerForV18;
+        settings.barRightWidgets = rightForV18;
     }
     settings.configVersion = targetVersion;
     return settings;

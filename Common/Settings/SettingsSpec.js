@@ -70,7 +70,8 @@ var SPEC = {
     barCenterWidgets: {
         // Nexus Core gets its own centered floating surface.
         def: [
-            { id: "controlCenterButton", enabled: true }
+            { id: "controlCenterButton", enabled: true },
+            { id: "battery", enabled: true }
         ]
     },
     barRightWidgets: {
@@ -79,7 +80,6 @@ var SPEC = {
             { id: "clock", enabled: true },
             { id: "systemTray", enabled: true },
             { id: "cpuUsage", enabled: true },
-            { id: "cpuTemperature", enabled: true },
             { id: "memUsage", enabled: true },
             { id: "diskUsage", enabled: true },
             { id: "battery", enabled: true },

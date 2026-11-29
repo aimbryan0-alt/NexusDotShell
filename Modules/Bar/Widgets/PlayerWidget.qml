@@ -278,9 +278,10 @@ BasePill {
 
   Rectangle {
     anchors.fill: parent
-    radius: Theme.cornerRadius
-    color: "transparent"
-
+    radius: Theme.popupRadius
+    color: Theme.popupSurfaceColor
+    border.width: 1
+    border.color: Theme.popupBorderColor
     Rectangle {
       anchors.fill: parent
       anchors.margins: 1
@@ -402,10 +403,9 @@ BasePill {
                 anchors.centerIn: parent
                 text: SettingsData.lyricsHudEnabled ? "HUD  ON" : "HUD  OFF"
                 color: SettingsData.lyricsHudEnabled ? Theme.primary : Theme.surfaceText
-                font.family: Theme.monoFontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: 10
                 font.weight: Font.DemiBold
-                font.letterSpacing: 0.4
               }
 
               MouseArea {
@@ -768,7 +768,6 @@ BasePill {
           font.family: "Gabarito"
           font.pixelSize: 34
           font.weight: Font.Black
-          font.letterSpacing: 0.15
           font.capitalization: Font.AllUppercase
           fontSizeMode: Text.Fit
           minimumPixelSize: 17
@@ -801,7 +800,6 @@ BasePill {
           font.family: Theme.fontFamily
           font.pixelSize: 12
           font.weight: Font.Medium
-          font.letterSpacing: 0.4
           font.capitalization: Font.AllUppercase
           elide: Text.ElideRight
           horizontalAlignment: Text.AlignHCenter
@@ -1054,7 +1052,7 @@ BasePill {
 
       TextMetrics {
         id: trackLabelMetrics
-        font.family: Theme.monoFontFamily
+        font.family: Theme.fontFamily
         font.pixelSize: root.textSize() * 0.8
         text: root.trackText()
       }
@@ -1089,18 +1087,16 @@ BasePill {
           Text {
             text: "MEDIA"
             color: Theme.primary
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Math.max(8, root.textSize() * 0.66)
             font.bold: true
-            font.letterSpacing: 0.7
           }
 
           Text {
             text: "STANDBY"
             color: Theme.widgetInactiveIconColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Math.max(7, root.textSize() * 0.56)
-            font.letterSpacing: 0.35
           }
         }
       }
@@ -1108,7 +1104,8 @@ BasePill {
       Row {
         id: playerContent
         visible: root.hasMedia
-        width: 252
+        width: controlsGroup.implicitWidth + Theme.spaceS
+          + Math.max(65, Math.min(100, trackLabelMetrics.width))
         spacing: Theme.spaceS
         anchors.horizontalCenter: parent.horizontalCenter
 
@@ -1249,10 +1246,9 @@ BasePill {
             width: parent.width
             text: root.player ? (root.player.trackTitle || "Unknown track") : ""
             color: Theme.widgetTextColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: root.textSize() * 0.78
             font.weight: Font.DemiBold
-            font.letterSpacing: 0.1
             elide: Text.ElideRight
             maximumLineCount: 1
             opacity: root.pillHovered ? 1 : 0.92
@@ -1283,10 +1279,9 @@ BasePill {
               text: root.player && root.player.trackArtist
                 ? root.player.trackArtist : "Unknown artist"
               color: Theme.widgetInactiveIconColor
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: root.textSize() * 0.66
               font.weight: Font.Medium
-              font.letterSpacing: 0.2
               elide: Text.ElideRight
               maximumLineCount: 1
             }

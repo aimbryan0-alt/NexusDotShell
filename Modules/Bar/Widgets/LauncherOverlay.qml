@@ -80,20 +80,10 @@ PopupWindow {
 
   Rectangle {
     anchors.fill: parent
-    radius: 18
-    color: Theme.withAlpha(Theme.surfaceContainer, 0.97)
+    radius: Theme.popupRadius
+    color: Theme.popupSurfaceColor
     border.width: 1
-    border.color: Theme.withAlpha(Theme.primary, 0.48)
-
-    Rectangle {
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.top: parent.top
-      height: 3
-      radius: 2
-      color: Theme.primary
-      opacity: 0.8
-    }
+    border.color: Theme.popupBorderColor
 
     Column {
       anchors.fill: parent
@@ -103,15 +93,6 @@ PopupWindow {
       Item {
         width: parent.width
         height: 46
-
-        Rectangle {
-          anchors.left: parent.left
-          anchors.verticalCenter: parent.verticalCenter
-          width: 3
-          height: 30
-          radius: 1
-          color: Theme.primary
-        }
 
         Rectangle {
           anchors.left: parent.left
@@ -128,7 +109,7 @@ PopupWindow {
             anchors.centerIn: parent
             text: "N"
             color: Theme.primary
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: 22
             font.bold: true
           }
@@ -141,19 +122,17 @@ PopupWindow {
           spacing: 3
 
           Text {
-            text: "NEXUS // LAUNCHER"
+            text: "Aplicativos"
             color: Theme.primary
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: 15
-            font.letterSpacing: 0.7
             font.bold: true
           }
           Text {
             text: root.filteredApps.length + " APPS  ·  PINNED FIRST  ·  RIGHT-CLICK TO PIN"
             color: Theme.surfaceVariantText
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: 9
-            font.letterSpacing: 0.35
           }
         }
 
@@ -162,9 +141,8 @@ PopupWindow {
           anchors.verticalCenter: parent.verticalCenter
           text: "ESC  /  CLOSE"
           color: Theme.primary
-          font.family: Theme.monoFontFamily
+          font.family: Theme.fontFamily
           font.pixelSize: 9
-          font.letterSpacing: 0.4
         }
       }
 

@@ -297,10 +297,10 @@ PopupWindow {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.cornerRadius + 5
-        color: Theme.withAlpha(Theme.widgetBaseBackgroundColor, typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.6)
+        radius: Theme.popupRadius
+        color: Theme.popupSurfaceColor
         border.width: 1
-        border.color: Theme.withAlpha(Theme.outline, 0.35)
+        border.color: Theme.popupBorderColor
 
         Row {
             anchors.fill: parent
@@ -332,7 +332,7 @@ PopupWindow {
                             Text {
                                 text: root.timeWithMilliseconds
                                 color: Theme.widgetTextColor
-                                font.family: Theme.monoFontFamily
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 48
                                 font.weight: Font.Bold
                                 fontSizeMode: Text.Fit
@@ -410,7 +410,7 @@ PopupWindow {
                                         ? WeatherService.formatTemp(Math.round(root.selectedDayForecast().tempMin)) + " / " + WeatherService.formatTemp(Math.round(root.selectedDayForecast().tempMax))
                                         : root.selectedDateIsToday() ? WeatherService.currentTempText() : "--"
                                     color: Theme.widgetTextColor
-                                    font.family: Theme.monoFontFamily
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: root.selectedDayForecast() ? 17 : 23
                                     font.weight: Font.Medium
                                 }
@@ -943,11 +943,10 @@ PopupWindow {
                         Text {
                             width: parent.width - 70
                             height: parent.height
-                            text: qsTr("NEXUS // AGENDA")
+                            text: qsTr("Agenda")
                             color: Theme.widgetTextColor
-                            font.family: Theme.monoFontFamily
+                            font.family: Theme.fontFamily
                             font.pixelSize: 14
-                            font.letterSpacing: 1.0
                             font.weight: Font.DemiBold
                             verticalAlignment: Text.AlignVCenter
                             elide: Text.ElideRight
@@ -1277,7 +1276,7 @@ PopupWindow {
                                     + (root.pomodoroRunning ? " // ACTIVE" : " // READY")
                                 color: root.pomodoroRunning
                                     ? Theme.primary : Theme.widgetInactiveIconColor
-                                font.family: Theme.monoFontFamily
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 9
                                 font.weight: Font.DemiBold
                             }
@@ -1307,7 +1306,7 @@ PopupWindow {
                                 text: root.formatPomodoroTime()
                                 color: root.pomodoroMode === "Work"
                                     ? Theme.primary : Theme.tertiary
-                                font.family: Theme.monoFontFamily
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 25
                                 font.weight: Font.DemiBold
                                 verticalAlignment: Text.AlignVCenter

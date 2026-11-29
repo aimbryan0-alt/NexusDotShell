@@ -1,3 +1,6 @@
 module qs.Modules.DesktopWidgets
 DesktopWidgets 1.0 DesktopWidgets.qml
 LyricsHud 1.0 LyricsHud.qml
+DesktopClock 1.0 DesktopClock.qml
+DesktopMusic 1.0 DesktopMusic.qml
+DesktopWeather 1.0 DesktopWeather.qml

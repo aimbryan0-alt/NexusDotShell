@@ -165,15 +165,8 @@ Item {
     WlrLayershell.layer: barWindow.specialWorkspaceOverFullscreen
       ? WlrLayer.Overlay : WlrLayer.Top
 
-    BackgroundEffect.blurRegion: SettingsData.barBlurEnabled ? barBlurRegion : null
-
-    Region {
-      id: barBlurRegion
-      x: 0
-      y: 0
-      width: barWindow.width
-      height: barWindow.height
-    }
+    // A barra não aplica blur à janela inteira.
+    // Os overlays mantêm seu próprio controle de desfoque.
 
     // Floating HUD lanes are rendered by BarBody; keep the panel transparent.
 
@@ -221,7 +214,7 @@ Item {
           Repeater {
             model: [
               { label: "Bar background", enabled: barWindow.backgroundEnabled, setting: "background" },
-              { label: "Blur behind bar and overlays", enabled: SettingsData.barBlurEnabled, setting: "blur" }
+              { label: "Blur behind overlays", enabled: SettingsData.barBlurEnabled, setting: "blur" }
             ]
 
             delegate: Item {

@@ -77,13 +77,10 @@ PopupWindow {
 
   Rectangle {
     anchors.fill: parent
-    radius: Theme.cornerRadius + 4
-    color: Theme.withAlpha(
-      Theme.widgetBaseBackgroundColor,
-      typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.65
-    )
+    radius: Theme.popupRadius
+    color: Theme.popupSurfaceColor
     border.width: 1
-    border.color: Theme.withAlpha(Theme.outline, 0.34)
+    border.color: Theme.popupBorderColor
 
     Column {
       anchors.fill: parent
@@ -109,7 +106,7 @@ PopupWindow {
           Text {
             text: qsTr("WORLD CLOCK")
             color: Theme.widgetTextColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: 11
             font.weight: Font.DemiBold
           }
@@ -117,7 +114,7 @@ PopupWindow {
           Text {
             text: qsTr("HORÁRIOS AO REDOR DO MUNDO")
             color: Theme.widgetInactiveIconColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: 8
           }
         }
@@ -128,7 +125,7 @@ PopupWindow {
           anchors.verticalCenter: parent.verticalCenter
           text: "LIVE"
           color: Theme.tertiary
-          font.family: Theme.monoFontFamily
+          font.family: Theme.fontFamily
           font.pixelSize: 9
           font.weight: Font.DemiBold
         }
@@ -187,7 +184,7 @@ PopupWindow {
                   width: 67
                   text: modelData.country
                   color: Theme.widgetInactiveIconColor
-                  font.family: Theme.monoFontFamily
+                  font.family: Theme.fontFamily
                   font.pixelSize: 7
                   horizontalAlignment: Text.AlignRight
                   elide: Text.ElideRight
@@ -197,7 +194,7 @@ PopupWindow {
               Text {
                 text: root.formatTime(modelData.timeZone)
                 color: modelData.accent
-                font.family: Theme.monoFontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: 23
                 font.weight: Font.DemiBold
               }

@@ -81,7 +81,7 @@ BasePill {
           anchors.centerIn: parent
           text: NotificationService.count > 99 ? "99+" : String(NotificationService.count)
           color: Theme.surface
-          font.family: Theme.monoFontFamily
+          font.family: Theme.fontFamily
           font.pixelSize: 7
           font.bold: true
         }
@@ -117,10 +117,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: 16
-      color: Theme.withAlpha(Theme.surfaceContainerLowest, 0.97)
+      radius: Theme.popupRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.withAlpha(Theme.primary, 0.48)
+      border.color: Theme.popupBorderColor
 
       Column {
         anchors.fill: parent
@@ -132,20 +132,12 @@ BasePill {
           height: 28
           spacing: 8
 
-          Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 3
-            height: 18
-            radius: 1
-            color: Theme.primary
-          }
-
           Text {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - 58
-            text: "NEXUS // NOTIFICATIONS"
+            text: "Notificações"
             color: Theme.primary
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: 12
             font.bold: true
           }
@@ -155,7 +147,7 @@ BasePill {
             anchors.verticalCenter: parent.verticalCenter
             text: NotificationService.count.toString().padStart(2, "0")
             color: Theme.widgetTextColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: 11
             horizontalAlignment: Text.AlignRight
           }
@@ -186,7 +178,7 @@ BasePill {
             width: parent.width
             text: "NATIVE SERVER DISABLED"
             color: Theme.widgetTextColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: 12
             font.bold: true
             horizontalAlignment: Text.AlignHCenter
@@ -214,7 +206,7 @@ BasePill {
               anchors.centerIn: parent
               text: "ENABLE NEXUS NOTIFICATIONS"
               color: Theme.primary
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: 10
               font.bold: true
             }
@@ -240,9 +232,9 @@ BasePill {
             Text {
               anchors.verticalCenter: parent.verticalCenter
               width: parent.width - 150
-              text: NotificationService.count === 0 ? "INBOX // EMPTY" : "INBOX // LIVE"
+              text: NotificationService.count === 0 ? "Tudo em dia" : "Novas notificações"
               color: Theme.widgetInactiveIconColor
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: 9
             }
 
@@ -252,7 +244,7 @@ BasePill {
               visible: NotificationService.count > 0
               text: "CLEAR ALL"
               color: Theme.primary
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: 9
               horizontalAlignment: Text.AlignRight
 
@@ -268,7 +260,7 @@ BasePill {
               anchors.verticalCenter: parent.verticalCenter
               text: "SERVER OFF"
               color: Theme.tertiary
-              font.family: Theme.monoFontFamily
+              font.family: Theme.fontFamily
               font.pixelSize: 9
               horizontalAlignment: Text.AlignRight
 
@@ -337,7 +329,7 @@ BasePill {
                     width: parent.width - 58
                     text: modelData.appName || modelData.desktopEntry || "SYSTEM"
                     color: Theme.primary
-                    font.family: Theme.monoFontFamily
+                    font.family: Theme.fontFamily
                     font.pixelSize: 9
                     elide: Text.ElideRight
                   }
@@ -345,7 +337,7 @@ BasePill {
                   Text {
                     text: "DISMISS"
                     color: Theme.widgetInactiveIconColor
-                    font.family: Theme.monoFontFamily
+                    font.family: Theme.fontFamily
                     font.pixelSize: 8
 
                     MouseArea {
@@ -396,19 +388,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: 13
-      color: Theme.withAlpha(Theme.surfaceContainerLowest, 0.97)
+      radius: Theme.popupRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.withAlpha(Theme.primary, 0.58)
-
-      Rectangle {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: 3
-        radius: 2
-        color: Theme.primary
-      }
+      border.color: Theme.popupBorderColor
 
       Column {
         id: toastContent
@@ -420,9 +403,9 @@ BasePill {
           width: parent.width
           text: root.toastNotification
             ? (root.toastNotification.appName || root.toastNotification.desktopEntry || "SYSTEM")
-            : "NEXUS // SYSTEM"
+            : "Sistema"
           color: Theme.primary
-          font.family: Theme.monoFontFamily
+          font.family: Theme.fontFamily
           font.pixelSize: 9
         }
 

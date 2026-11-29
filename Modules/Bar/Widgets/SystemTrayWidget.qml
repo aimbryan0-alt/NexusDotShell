@@ -148,17 +148,6 @@ BasePill {
             visible: status === Image.Ready
           }
 
-          Rectangle {
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottomMargin: 2
-            width: 9
-            height: 2
-            radius: 1
-            color: Theme.primary
-            opacity: hovered ? 0.9 : 0
-          }
-
           Text {
             anchors.centerIn: parent
             visible: !trayIcon.visible
@@ -411,13 +400,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.cornerRadius
-      color: {
-        const transparency = typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.6
-        return Theme.withAlpha(Theme.surfaceContainer, transparency)
-      }
+      radius: Theme.tileRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.withAlpha(Theme.outline, 0.35)
+      border.color: Theme.popupBorderColor
 
       Row {
         id: hiddenRow
@@ -446,17 +432,6 @@ BasePill {
               smooth: true
               mipmap: true
               visible: status === Image.Ready
-            }
-
-            Rectangle {
-              anchors.bottom: parent.bottom
-              anchors.horizontalCenter: parent.horizontalCenter
-              anchors.bottomMargin: 2
-              width: 9
-              height: 2
-              radius: 1
-              color: Theme.primary
-              opacity: hiddenMouse.containsMouse ? 0.9 : 0
             }
 
             Text {
@@ -526,11 +501,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.cornerRadius
-      color: Theme.withAlpha(
-        Theme.widgetBaseBackgroundColor,
-        typeof SettingsData !== "undefined" ? SettingsData.barWidgetTransparency : 0.65
-      )
+      radius: Theme.tileRadius
+      color: Theme.popupSurfaceColor
+      border.width: 1
+      border.color: Theme.popupBorderColor
 
       Text {
         id: tooltipText
@@ -556,13 +530,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.cornerRadius
-      color: {
-        const transparency = typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.6
-        return Theme.withAlpha(Theme.surfaceContainer, transparency)
-      }
+      radius: Theme.tileRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.withAlpha(Theme.outline, 0.35)
+      border.color: Theme.popupBorderColor
 
       ListView {
         id: menuList
@@ -685,13 +656,10 @@ BasePill {
 
             Rectangle {
               anchors.fill: parent
-              radius: Theme.cornerRadius
-              color: {
-                const transparency = typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.6
-                return Theme.withAlpha(Theme.surfaceContainer, transparency)
-              }
+              radius: Theme.tileRadius
+              color: Theme.popupSurfaceColor
               border.width: 1
-              border.color: Theme.withAlpha(Theme.outline, 0.35)
+              border.color: Theme.popupBorderColor
 
               ListView {
                 id: submenuList

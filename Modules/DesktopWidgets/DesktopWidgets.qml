@@ -8,9 +8,20 @@ Item {
     model: Quickshell.screens
 
     delegate: Component {
-      LyricsHud {
+      Item {
         required property var modelData
-        targetScreen: modelData
+
+        DesktopClock {
+          targetScreen: modelData
+        }
+
+        DesktopWeather {
+          targetScreen: modelData
+        }
+
+        LyricsHud {
+          targetScreen: modelData
+        }
       }
     }
   }

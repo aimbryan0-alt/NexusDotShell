@@ -120,13 +120,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.cornerRadius
-      color: Theme.withAlpha(
-        Theme.widgetBaseBackgroundColor,
-        typeof SettingsData !== "undefined" ? SettingsData.barWidgetTransparency : 0.65
-      )
+      radius: Theme.tileRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.withAlpha(Theme.outline, 0.3)
+      border.color: Theme.popupBorderColor
 
       Flickable {
         id: titleFlickable

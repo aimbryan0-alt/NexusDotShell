@@ -119,7 +119,7 @@ Item {
                   // text: (SettingsData.useFahrenheit ? WeatherService.weather.tempF : WeatherService.weather.temp) + "°"
                   text: (SettingsData.useFahrenheit ? WeatherService.weather.tempF : WeatherService.weather.temp)
                   // text: (SettingsData.useFahrenheit ? WeatherService.weather.tempF : WeatherService.weather.temp) + "\u00B0"
-                  // font.family: Theme.monoFontFamily
+                  // font.family: Theme.fontFamily
                   font.family: [Theme.monoFontFamily, "Sans Serif"]
                   font.pixelSize: Theme.fontSizeXLarge ? (Theme.fontSizeXLarge + 8) : 28
                   color: Theme.surfaceText
@@ -197,7 +197,7 @@ Item {
                   }
                   Text {
                     text: modelData.value
-                    font.family: Theme.monoFontFamily
+                    font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeMedium
                     color: Theme.surfaceText
                   }

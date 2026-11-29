@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.Common
 import qs.Modules.Bar.Widgets
 
-// Nexus Material HUD — three independent floating lanes.
+// Nexus Material 3 bar — three independent floating tonal lanes.
 Item {
   id: root
 
@@ -177,58 +177,27 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     width: leftRow.width + 14
     height: Math.min(root.height - 4, Theme.widgetThickness + 6)
-    radius: 22
+    radius: height / 2
     visible: leftRow.children.length > 0
-    color: Theme.withAlpha(Theme.nestedSurface,
-      root.backgroundEnabled ? 0.68 : 0.54)
+    color: Theme.withAlpha(Theme.surfaceContainer, root.backgroundEnabled ? 0.90 : 0.74)
     border.width: 1
-    border.color: Theme.withAlpha(Theme.outlineVariant, 0.30)
-
-    Rectangle {
-      anchors.left: parent.left
-      anchors.leftMargin: 7
-      anchors.verticalCenter: parent.verticalCenter
-      width: 2
-      height: 13
-      radius: 1
-      color: Theme.primary
-      opacity: 0.8
-    }
+    border.color: Theme.withAlpha(Theme.primary, root.backgroundEnabled ? 0.25 : 0.16)
+    Behavior on color { ColorAnimation { duration: Theme.mediumDuration } }
   }
 
-  // CENTER LANE — the visual anchor of the HUD.
+  // CENTER LANE — one tonal step above the side lanes as the visual anchor.
   Rectangle {
     id: centerSurface
     x: centerRow.x - 8
     anchors.verticalCenter: parent.verticalCenter
     width: centerRow.width + 16
     height: Math.min(root.height - 4, Theme.widgetThickness + 6)
-    radius: 22
+    radius: height / 2
     visible: centerRow.visible && centerRow.children.length > 0
-    color: Theme.withAlpha(Theme.nestedSurface,
-      root.backgroundEnabled ? 0.72 : 0.58)
+    color: Theme.withAlpha(Theme.surfaceContainerHigh, root.backgroundEnabled ? 0.94 : 0.80)
     border.width: 1
-    border.color: Theme.withAlpha(Theme.outlineVariant, 0.38)
-
-    Rectangle {
-      anchors.horizontalCenter: parent.horizontalCenter
-      anchors.top: parent.top
-      width: Math.min(42, parent.width * 0.3)
-      height: 2
-      radius: 1
-      color: Theme.primary
-      opacity: 0.9
-    }
-
-    Rectangle {
-      anchors.horizontalCenter: parent.horizontalCenter
-      anchors.bottom: parent.bottom
-      width: 18
-      height: 2
-      radius: 1
-      color: Theme.outlineVariant
-      opacity: 0.35
-    }
+    border.color: Theme.withAlpha(Theme.primary, root.backgroundEnabled ? 0.42 : 0.28)
+    Behavior on color { ColorAnimation { duration: Theme.mediumDuration } }
   }
 
   // RIGHT LANE — system status and controls.
@@ -238,23 +207,12 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     width: rightRow.width + 14
     height: Math.min(root.height - 4, Theme.widgetThickness + 6)
-    radius: 22
+    radius: height / 2
     visible: rightRow.children.length > 0
-    color: Theme.withAlpha(Theme.nestedSurface,
-      root.backgroundEnabled ? 0.68 : 0.54)
+    color: Theme.withAlpha(Theme.surfaceContainer, root.backgroundEnabled ? 0.90 : 0.74)
     border.width: 1
-    border.color: Theme.withAlpha(Theme.outlineVariant, 0.30)
-
-    Rectangle {
-      anchors.right: parent.right
-      anchors.rightMargin: 7
-      anchors.verticalCenter: parent.verticalCenter
-      width: 2
-      height: 13
-      radius: 1
-      color: Theme.tertiary
-      opacity: 0.8
-    }
+    border.color: Theme.withAlpha(Theme.primary, root.backgroundEnabled ? 0.25 : 0.16)
+    Behavior on color { ColorAnimation { duration: Theme.mediumDuration } }
   }
 
   Row {

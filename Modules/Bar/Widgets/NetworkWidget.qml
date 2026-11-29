@@ -122,7 +122,7 @@ BasePill {
           Text {
             text: root.formatRate(root.downloadRate)
             color: Theme.widgetTextColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Math.max(8, root.textSize() - 2)
           }
         }
@@ -138,7 +138,7 @@ BasePill {
           Text {
             text: root.formatRate(root.uploadRate)
             color: Theme.widgetInactiveIconColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Math.max(8, root.textSize() - 2)
           }
         }

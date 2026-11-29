@@ -110,7 +110,7 @@ BasePill {
                   Text {
                     text: root.displayMount(modelData.mount) + " " + Math.round(modelData.usage) + "%"
                     color: root.usageColor(modelData.usage)
-                    font.family: Theme.monoFontFamily
+                    font.family: Theme.fontFamily
                     font.pixelSize: root.textSize()
                     font.bold: true
                     anchors.verticalCenter: parent.verticalCenter
@@ -141,7 +141,7 @@ BasePill {
                       text: root.displayMountRelative(modelData.mount, mountGroup.modelData.mount)
                         + " " + Math.round(modelData.usage) + "%"
                       color: root.usageColor(modelData.usage)
-                      font.family: Theme.monoFontFamily
+                      font.family: Theme.fontFamily
                       font.pixelSize: Math.max(9, Math.round(root.textSize() * 0.7))
                       anchors.verticalCenter: parent.verticalCenter
                     }
@@ -167,13 +167,10 @@ BasePill {
 
         Rectangle {
           anchors.fill: parent
-          radius: Theme.cornerRadius
-          color: {
-            const transparency = typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.6
-            return Theme.withAlpha(Theme.surfaceContainer, transparency)
-          }
+          radius: Theme.tileRadius
+          color: Theme.popupSurfaceColor
           border.width: 1
-          border.color: Theme.withAlpha(Theme.outline, 0.35)
+          border.color: Theme.popupBorderColor
 
           Column {
             id: detailsColumn
@@ -205,7 +202,7 @@ BasePill {
                     + SystemStatsService._fmtBytes(modelData.used) + "/"
                     + SystemStatsService._fmtBytes(modelData.total)
                   color: Theme.widgetTextColor
-                  font.family: Theme.monoFontFamily
+                  font.family: Theme.fontFamily
                   font.pixelSize: root.textSize()
                   verticalAlignment: Text.AlignVCenter
                 }

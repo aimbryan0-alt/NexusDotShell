@@ -125,7 +125,7 @@ BasePill {
           anchors.verticalCenter: parent.verticalCenter
           text: Math.round(root.level) + "%"
           color: root._low ? Theme.error : Theme.widgetTextColor
-          font.family: Theme.monoFontFamily
+          font.family: Theme.fontFamily
           font.pixelSize: root.textSize()
           Behavior on color {
             ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
@@ -167,7 +167,7 @@ BasePill {
             anchors.verticalCenter: parent.verticalCenter
             text: root.accessoryLevel(modelData) + "%"
             color: root.accessoryLevel(modelData) <= 20 ? Theme.error : Theme.widgetTextColor
-            font.family: Theme.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: root.textSize()
             Behavior on color {
               ColorAnimation { duration: 160; easing.type: Easing.OutCubic }

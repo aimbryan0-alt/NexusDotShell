@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import qs.Common
 
+// Material 3 dock: tonal container, rounded-square tiles, state layers.
 Item {
   id: root
 
@@ -47,6 +48,10 @@ Item {
       root.appAliases(value).some(alias => pinnedAliases.indexOf(alias) !== -1)
     )
   }
+  function isFocusedEntry(entry) {
+    const window = root.runningWindowFor(entry)
+    return !!(window && window.wayland && window.wayland.activated)
+  }
   function runningWindowFor(entry) {
     return root.monitorWindows.find(window => root.matchesPinnedWindow(entry, window)) || null
   }
@@ -82,12 +87,12 @@ Item {
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom
     anchors.bottomMargin: root.shouldShow ? 10 : -dockSurface.height - 8
-    width: dockRow.implicitWidth + 32
-    height: root.baseIconSize + 26
-    radius: height / 2
-    color: Theme.withAlpha(Theme.surfaceContainerLowest, 0.88)
+    width: dockRow.implicitWidth + 40
+    height: root.baseIconSize + 34
+    radius: Math.min(height / 2, Theme.tileRadius * 2)
+    color: Theme.withAlpha(Theme.surfaceContainer, 0.94)
     border.width: 1
-    border.color: Theme.withAlpha(Theme.primary, root.shouldShow ? 0.42 : 0.18)
+    border.color: Theme.withAlpha(Theme.outlineVariant, 0.45)
     opacity: root.shouldShow ? 1 : 0
     visible: opacity > 0
 
@@ -97,50 +102,19 @@ Item {
 
     Behavior on anchors.bottomMargin {
       NumberAnimation {
-        duration: 170
-        easing.type: Easing.OutCubic
+        duration: Theme.emphasizedDuration
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.emphasizedDecelCurve
       }
     }
     Behavior on opacity {
       NumberAnimation { duration: 130 }
     }
 
-    Rectangle {
-      anchors.horizontalCenter: parent.horizontalCenter
-      anchors.top: parent.top
-      width: Math.min(parent.width - 64, Math.max(28, dockRow.implicitWidth * 0.24))
-      height: 1
-      radius: 1
-      color: Theme.primary
-      opacity: 0.48
-    }
-
-    // Small HUD corner marks keep the dock visually aligned with the top bar.
-    Rectangle {
-      anchors.left: parent.left
-      anchors.leftMargin: 11
-      anchors.top: parent.top
-      anchors.topMargin: 9
-      width: 9
-      height: 2
-      color: Theme.primary
-      opacity: 0.55
-    }
-    Rectangle {
-      anchors.right: parent.right
-      anchors.rightMargin: 11
-      anchors.top: parent.top
-      anchors.topMargin: 9
-      width: 9
-      height: 2
-      color: Theme.primary
-      opacity: 0.55
-    }
-
     Row {
       id: dockRow
       anchors.centerIn: parent
-      spacing: 6
+      spacing: 8
 
       Repeater {
         model: root.pinnedEntries
@@ -148,38 +122,42 @@ Item {
           required property var modelData
           readonly property var entry: modelData
           readonly property real iconSize: root.baseIconSize
-          width: iconSize + 10
-          height: iconSize + 10
-          scale: favoriteMouse.containsMouse ? 1.055 : 1.0
+          width: iconSize + 12
+          height: iconSize + 12
+          scale: favoriteMouse.pressed ? 0.94 : (favoriteMouse.containsMouse ? 1.1 : 1.0)
           Behavior on scale {
-            NumberAnimation { duration: 135; easing.type: Easing.OutCubic }
+            NumberAnimation {
+              duration: Theme.mediumDuration
+              easing.type: Easing.BezierSpline
+              easing.bezierCurve: Theme.emphasizedDecelCurve
+            }
           }
           Rectangle {
+            id: pinnedTile
             anchors.fill: parent
-            radius: 18
-            color: favoriteMouse.containsMouse
-              ? Theme.withAlpha(Theme.primary, 0.16)
-              : root.runningWindowFor(entry)
-                ? Theme.withAlpha(Theme.primary, 0.09)
-                : Theme.withAlpha(Theme.surfaceContainerHigh, 0.24)
-            border.width: favoriteMouse.containsMouse ? 1 : root.runningWindowFor(entry) ? 1 : 0
-            border.color: Theme.withAlpha(Theme.primary,
-              favoriteMouse.containsMouse ? 0.82 : 0.48)
-            Behavior on color { ColorAnimation { duration: 145 } }
-            Behavior on border.color { ColorAnimation { duration: 145 } }
+            radius: Theme.tileRadius
+            color: root.isFocusedEntry(entry) ? Theme.secondaryContainer : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.mediumDuration } }
+          }
+          StateLayer {
+            anchors.fill: parent
+            radius: Theme.tileRadius
+            stateColor: root.isFocusedEntry(entry) ? Theme.onSecondaryContainer : Theme.surfaceText
+            hovered: favoriteMouse.containsMouse
+            pressed: favoriteMouse.pressed
           }
           IconImage {
             anchors.centerIn: parent
-            width: iconSize - 10
-            height: iconSize - 10
-            source: entry.icon ? Quickshell.iconPath(entry.icon) : ""
+            width: iconSize - 4
+            height: iconSize - 4
+            source: (entry.icon ? Theme.themedIconPath(entry.icon) : "") || Theme.getAppIcon(entry.id || "")
             asynchronous: true
           }
           Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            width: root.runningWindowFor(entry) ? 10 : 3
-            height: 3
+            width: root.runningWindowFor(entry) ? 12 : 4
+            height: 4
             radius: 2
             color: Theme.primary
             opacity: root.runningWindowFor(entry) ? 1 : 0.42
@@ -213,10 +191,10 @@ Item {
 
       Rectangle {
         visible: root.pinnedEntries.length > 0 && root.dockWindows.length > 0
-        width: 1
-        height: root.baseIconSize * 0.58
+        width: 2
+        height: root.baseIconSize * 0.5
         radius: 1
-        color: Theme.withAlpha(Theme.primary, 0.36)
+        color: Theme.outlineVariant
         anchors.verticalCenter: parent.verticalCenter
       }
 
@@ -229,11 +207,15 @@ Item {
           readonly property real iconSize: root.baseIconSize
           visible: !!appWindow
 
-          width: iconSize + 10
-          height: iconSize + 10
-          scale: iconMouse.containsMouse ? 1.055 : 1.0
+          width: iconSize + 12
+          height: iconSize + 12
+          scale: iconMouse.pressed ? 0.94 : (iconMouse.containsMouse ? 1.1 : 1.0)
           Behavior on scale {
-            NumberAnimation { duration: 135; easing.type: Easing.OutCubic }
+            NumberAnimation {
+              duration: Theme.mediumDuration
+              easing.type: Easing.BezierSpline
+              easing.bezierCurve: Theme.emphasizedDecelCurve
+            }
           }
 
           Behavior on width {
@@ -241,24 +223,24 @@ Item {
           }
 
           Rectangle {
+            id: windowTile
             anchors.fill: parent
-            radius: 14
-            color: iconMouse.containsMouse
-              ? Theme.withAlpha(Theme.primary, 0.16)
-              : appWindow && appWindow.activated
-                ? Theme.withAlpha(Theme.primary, 0.09)
-                : Theme.withAlpha(Theme.surfaceContainerHigh, 0.24)
-            border.width: iconMouse.containsMouse || (appWindow && appWindow.activated) ? 1 : 0
-            border.color: Theme.withAlpha(Theme.primary,
-              iconMouse.containsMouse ? 0.82 : 0.48)
-            Behavior on color { ColorAnimation { duration: 145 } }
-            Behavior on border.color { ColorAnimation { duration: 145 } }
+            radius: Theme.tileRadius
+            color: appWindow && appWindow.activated ? Theme.secondaryContainer : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.mediumDuration } }
+          }
+          StateLayer {
+            anchors.fill: parent
+            radius: Theme.tileRadius
+            stateColor: appWindow && appWindow.activated ? Theme.onSecondaryContainer : Theme.surfaceText
+            hovered: iconMouse.containsMouse
+            pressed: iconMouse.pressed
           }
 
           IconImage {
             anchors.centerIn: parent
-            width: iconSize - 10
-            height: iconSize - 10
+            width: iconSize - 4
+            height: iconSize - 4
             source: appWindow ? Theme.getAppIcon(appWindow.appId || "") : ""
             asynchronous: true
           }
@@ -267,8 +249,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 1
-            width: appWindow && appWindow.activated ? 10 : 3
-            height: 3
+            width: appWindow && appWindow.activated ? 12 : 4
+            height: 4
             radius: 2
             color: Theme.primary
             opacity: appWindow && appWindow.activated ? 1 : 0.42
@@ -311,20 +293,23 @@ Item {
 
       Text {
         visible: root.pinnedEntries.length === 0 && root.dockWindows.length === 0
-        text: "NEXUS  //  NO APPS PINNED OR RUNNING"
+        text: "Nenhum app fixado ou aberto"
         color: Theme.surfaceVariantText
-        font.family: Theme.monoFontFamily
+        font.family: Theme.fontFamily
         font.pixelSize: 10
         anchors.verticalCenter: parent.verticalCenter
       }
     }
   }
 
+  // Large invisible activation zone: easier to reach without blocking icons.
   Rectangle {
+    id: dockActivationZone
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    height: 8
+    height: 42
+    z: 0
     color: "transparent"
     visible: SettingsData.dockAutoHide
 
