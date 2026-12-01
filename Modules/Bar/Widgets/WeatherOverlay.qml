@@ -7,7 +7,7 @@ import qs.Common
 import qs.Services
 import qs.Modules.Bar.Widgets
 
-// Weather overview popup styled after DMS's weather dashboard.
+// Local weather overview popup.
 PopupWindow {
   id: root
 
@@ -23,7 +23,7 @@ PopupWindow {
   anchor.rect.y: root.anchorY + Theme.spaceXS
   visible: false
   grabFocus: true
-  color: "transparent"
+  color: Theme.withAlpha(Theme.popupSurfaceColor, 0)
   surfaceFormat.opaque: false
   implicitWidth: Math.min(780, Math.max(380, Screen.width - Theme.spaceXL * 2))
   implicitHeight: column.implicitHeight + Theme.spaceL * 2 +
@@ -31,6 +31,13 @@ PopupWindow {
 
   readonly property var locationSuggestions: WeatherService.locationSuggestions
   readonly property bool locationSearchPending: WeatherService.locationSearchPending
+  readonly property string statusText: WeatherService.weather.loading
+    ? qsTr("Atualizando")
+    : WeatherService.weather.available
+      ? qsTr("Atualizado")
+      : WeatherService.lastFetchError !== ""
+        ? qsTr("Falha na atualização")
+        : qsTr("Aguardando dados")
   readonly property var heroMetrics: [
     { icon: "humidity_low", label: qsTr("Umidade"), value: WeatherService.formatPercent(WeatherService.weather.humidity) },
     { icon: "air", label: qsTr("Vento"), value: WeatherService.formatSpeed(WeatherService.weather.wind) },
@@ -93,38 +100,67 @@ PopupWindow {
 
       Row {
         width: parent.width
-        height: 30
+        height: 48
         spacing: Theme.spaceS
 
         Column {
+          id: headerTitle
           anchors.verticalCenter: parent.verticalCenter
-          spacing: 0
+          spacing: Theme.spaceXXS
 
           Text {
-            text: "Clima"
+            text: qsTr("Clima")
             color: Theme.secondary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            font.bold: true
+            font.weight: Font.DemiBold
           }
 
           Text {
-            text: WeatherService.weather.city || qsTr("Monitoramento climático")
-            color: Theme.withAlpha(Theme.surfaceText, 0.55)
+            width: Math.max(0, column.width - statusPill.width - Theme.spaceL * 2 - Theme.spaceS)
+            text: WeatherService.weather.city || qsTr("Sua localização")
+            color: Theme.surfaceText
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall - 2
+            font.pixelSize: Theme.fontSizeMedium + 3
+            font.weight: Font.Medium
             elide: Text.ElideRight
           }
         }
 
-        Item { width: Math.max(0, parent.width - 210); height: 1 }
+        Item { width: Math.max(0, parent.width - headerTitle.width - statusPill.width - Theme.spaceS * 2); height: 1 }
 
-        Text {
+        Rectangle {
+          id: statusPill
           anchors.verticalCenter: parent.verticalCenter
-          text: WeatherService.weather.loading ? "SYNC…" : "LIVE / WX"
-          color: Theme.withAlpha(Theme.secondary, 0.9)
-          font.family: Theme.fontFamily
-          font.pixelSize: Theme.fontSizeSmall - 2
+          width: statusLabel.implicitWidth + Theme.spaceM + Theme.spaceS
+          height: 30
+          radius: Theme.pillRadius
+          color: Theme.surfaceContainerLow
+          border.width: 1
+          border.color: Theme.popupBorderColor
+
+          Row {
+            anchors.centerIn: parent
+            spacing: Theme.spaceXS
+
+            Rectangle {
+              width: Theme.spaceXS + Theme.spaceXXS
+              height: width
+              radius: Theme.pillRadius
+              color: WeatherService.weather.loading ? Theme.secondary
+                : WeatherService.weather.available ? Theme.primary : Theme.outline
+              anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+              id: statusLabel
+              text: root.statusText
+              color: Theme.withAlpha(Theme.surfaceText, 0.76)
+              font.family: Theme.fontFamily
+              font.pixelSize: Theme.fontSizeSmall - 1
+              anchors.verticalCenter: parent.verticalCenter
+            }
+          }
         }
       }
 
@@ -134,9 +170,9 @@ PopupWindow {
         width: parent.width
         height: 136
         radius: Theme.cornerRadius
-        color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.6)
+        color: Theme.surfaceContainerLow
         border.width: 1
-        border.color: Theme.withAlpha(Theme.secondary, 0.28)
+        border.color: Theme.popupBorderColor
 
         Item {
           anchors.fill: parent
@@ -238,7 +274,9 @@ PopupWindow {
         width: parent.width
         height: 76
         radius: Theme.cornerRadius
-        color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.25)
+        color: Theme.surfaceContainer
+        border.width: 1
+        border.color: Theme.popupBorderColor
 
         Text {
           anchors.left: parent.left
@@ -352,18 +390,26 @@ PopupWindow {
             width: 64
             height: 36
             radius: Theme.pillRadius
-            color: (index === 0 ? !showHourly : showHourly) ? Theme.primary : "transparent"
+            property bool selected: index === 0 ? !showHourly : showHourly
+            property bool hovered: false
+            color: selected ? Theme.primary
+              : hovered ? Theme.surfaceContainerHighest
+              : Theme.withAlpha(Theme.surfaceContainer, 0)
+            border.width: 1
+            border.color: selected ? Theme.primary : Theme.popupBorderColor
             Text {
               anchors.centerIn: parent
               text: modelData
-              color: (index === 0 ? !showHourly : showHourly) ? Theme.onPrimary : Theme.withAlpha(Theme.surfaceText, 0.6)
+              color: parent.selected ? Theme.onPrimary : Theme.surfaceText
               font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall
+              font.weight: parent.selected ? Font.Medium : Font.Normal
             }
             MouseArea {
               anchors.fill: parent
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
+              onContainsMouseChanged: parent.hovered = containsMouse
               onClicked: showHourly = index === 1
             }
           }
@@ -375,7 +421,8 @@ PopupWindow {
           width: 36
           height: 36
           radius: Theme.pillRadius
-          color: refreshMa.containsMouse ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity) : "transparent"
+          color: refreshMa.containsMouse ? Theme.withAlpha(Theme.surfaceText, Theme.stateHoverOpacity)
+            : Theme.withAlpha(Theme.surfaceContainer, 0)
           DmsIcon {
             anchors.centerIn: parent
             name: "refresh"
@@ -395,7 +442,8 @@ PopupWindow {
           width: 36
           height: 36
           radius: Theme.pillRadius
-          color: closeMa.containsMouse ? Theme.withAlpha(Theme.error, 0.15) : "transparent"
+          color: closeMa.containsMouse ? Theme.withAlpha(Theme.error, 0.15)
+            : Theme.withAlpha(Theme.surfaceContainer, 0)
           DmsIcon {
             anchors.centerIn: parent
             name: "close"
@@ -463,15 +511,17 @@ PopupWindow {
       Rectangle {
         id: locationSettingsCard
         width: parent.width
-        height: locRow.implicitHeight + 12
+        height: locRow.implicitHeight + Theme.spaceM
         radius: Theme.cornerRadius
-        color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.4)
+        color: Theme.surfaceContainer
+        border.width: 1
+        border.color: Theme.popupBorderColor
 
         Row {
           id: locRow
           anchors { left: parent.left; right: parent.right; top: parent.top }
-          anchors.leftMargin: 10; anchors.rightMargin: 10; anchors.topMargin: 6
-          spacing: 8
+          anchors.leftMargin: Theme.spaceS; anchors.rightMargin: Theme.spaceS; anchors.topMargin: Theme.spaceXS
+          spacing: Theme.spaceS
 
           DmsIcon {
             name: "location_on"
@@ -484,13 +534,13 @@ PopupWindow {
             width: parent.width - 170
             height: 26
             radius: Theme.cornerRadius
-            color: Theme.withAlpha(Theme.surfaceContainerHighest, 0.8)
+            color: Theme.surfaceContainerHighest
             border.color: locInput.activeFocus ? Theme.withAlpha(Theme.primary, 0.6) : Theme.withAlpha(Theme.outline, 0.25)
             border.width: 1
 
             TextInput {
               id: locInput
-              anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+              anchors { fill: parent; leftMargin: Theme.spaceS; rightMargin: Theme.spaceS }
               focus: true
               verticalAlignment: TextInput.AlignVCenter
               color: Theme.surfaceText
@@ -572,10 +622,9 @@ PopupWindow {
           z: 10
           visible: root.locationSuggestions.length > 0
           opacity: root.locationSearchPending ? 0.72 : 1
-          color: Theme.withAlpha(
-            Theme.widgetBaseBackgroundColor,
-            typeof SettingsData !== "undefined" ? SettingsData.barWidgetTransparency : 0.65
-          )
+          color: Theme.popupSurfaceColor
+          border.width: 1
+          border.color: Theme.popupBorderColor
           Behavior on opacity {
             NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
           }
@@ -583,7 +632,7 @@ PopupWindow {
           ListView {
             id: locationSuggestionList
             anchors.fill: parent
-            anchors.margins: 4
+            anchors.margins: Theme.spaceXXS * 2
             clip: true
             enabled: !root.locationSearchPending
             interactive: contentHeight > height
@@ -593,15 +642,16 @@ PopupWindow {
               width: locationSuggestionList.width
               height: 42
               radius: Theme.hoverRadius
-              color: suggestionMouse.containsMouse ? Theme.withAlpha(Theme.primary, 0.16) : "transparent"
+              color: suggestionMouse.containsMouse ? Theme.withAlpha(Theme.primary, 0.16)
+                : Theme.withAlpha(Theme.surfaceContainer, 0)
 
               Column {
                 anchors.fill: parent
-                anchors.leftMargin: 8
-                anchors.rightMargin: 8
-                anchors.topMargin: 5
-                anchors.bottomMargin: 4
-                spacing: 1
+                anchors.leftMargin: Theme.spaceS
+                anchors.rightMargin: Theme.spaceS
+                anchors.topMargin: Theme.spaceXS
+                anchors.bottomMargin: Theme.spaceXS
+                spacing: Theme.spaceXXS
 
                 Text {
                   width: parent.width

@@ -94,11 +94,13 @@ BasePill {
         border.width: 1
         border.color: Theme.withAlpha(Theme.primary, 0.56)
 
-        DmsIcon {
+        Text {
           anchors.centerIn: parent
-          name: "person"
-          size: 18
-          color: Theme.primary
+          text: root.userInitial
+          color: Theme.onPrimaryContainer
+          font.family: Theme.fontFamily
+          font.pixelSize: Theme.fontSizeSmall
+          font.weight: Font.Bold
         }
       }
     }

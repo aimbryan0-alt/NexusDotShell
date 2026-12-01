@@ -20,8 +20,8 @@ PopupWindow {
   ]
 
   anchor.window: root.barWindow
-  anchor.rect.x: Math.max(8, Math.min(
-    (root.barWindow ? root.barWindow.width : Screen.width) - implicitWidth - 8,
+  anchor.rect.x: Math.max(Theme.spaceS, Math.min(
+    (root.barWindow ? root.barWindow.width : Screen.width) - implicitWidth - Theme.spaceS,
     root.anchorX - implicitWidth / 2
   ))
   anchor.rect.y: root.anchorY + Theme.spaceXS
@@ -29,8 +29,8 @@ PopupWindow {
   grabFocus: true
   color: "transparent"
   surfaceFormat.opaque: false
-  implicitWidth: Math.min(460, Math.max(340, Screen.width - 24))
-  implicitHeight: 242
+  implicitWidth: Math.min(460, Math.max(340, Screen.width - Theme.spaceL * 2))
+  implicitHeight: 324
 
   function toggle(ax, ay) {
     anchorX = ax
@@ -92,50 +92,66 @@ PopupWindow {
 
       Row {
         width: parent.width
-        height: 30
+        height: 48
         spacing: Theme.spaceS
 
         DmsIcon {
+          id: globeIcon
           anchors.verticalCenter: parent.verticalCenter
           name: "public"
-          size: 19
+          size: Theme.iconSize
           color: Theme.primary
         }
 
         Column {
+          id: heading
           anchors.verticalCenter: parent.verticalCenter
-          spacing: 0
+          spacing: Theme.spaceXXS
 
           Text {
-            text: qsTr("WORLD CLOCK")
+            text: qsTr("Relógio mundial")
             color: Theme.widgetTextColor
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSizeMedium
             font.weight: Font.DemiBold
           }
 
           Text {
-            text: qsTr("HORÁRIOS AO REDOR DO MUNDO")
-            color: Theme.widgetInactiveIconColor
+            text: qsTr("Fusos pelo mundo")
+            color: Theme.withAlpha(Theme.surfaceText, 0.78)
             font.family: Theme.fontFamily
-            font.pixelSize: 8
+            font.pixelSize: Theme.fontSizeSmall
           }
         }
 
-        Item { width: Math.max(0, parent.width - 242); height: 1 }
-
-        Text {
-          anchors.verticalCenter: parent.verticalCenter
-          text: "LIVE"
-          color: Theme.tertiary
-          font.family: Theme.fontFamily
-          font.pixelSize: 9
-          font.weight: Font.DemiBold
+        Item {
+          width: Math.max(0, parent.width - globeIcon.width - heading.width - liveBadge.width - closeButton.width - Theme.spaceS * 4)
+          height: 1
         }
 
         Rectangle {
-          width: 28
-          height: 28
+          id: liveBadge
+          anchors.verticalCenter: parent.verticalCenter
+          width: liveLabel.implicitWidth + Theme.spaceM * 2
+          height: Theme.spaceXL + Theme.spaceS
+          radius: Theme.pillRadius
+          color: Theme.withAlpha(Theme.tertiary, 0.14)
+
+          Text {
+            id: liveLabel
+            anchors.centerIn: parent
+            text: qsTr("AO VIVO")
+            color: Theme.tertiary
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeSmall
+            font.weight: Font.DemiBold
+          }
+        }
+
+        Rectangle {
+          id: closeButton
+          width: Theme.spaceXL + Theme.spaceS
+          height: Theme.spaceXL + Theme.spaceS
           anchors.verticalCenter: parent.verticalCenter
           radius: Theme.pillRadius
           color: closeClockMouse.containsMouse
@@ -171,20 +187,19 @@ PopupWindow {
           delegate: Rectangle {
             required property var modelData
             width: (parent.width - parent.columnSpacing) / 2
-            height: 76
+            height: 92
             radius: Theme.cornerRadius
-            color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.72)
+            color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.78)
             border.width: 1
-            border.color: Theme.withAlpha(modelData.accent, 0.16)
+            border.color: Theme.withAlpha(Theme.outlineVariant, 0.58)
 
             Rectangle {
               anchors.left: parent.left
               anchors.top: parent.top
               anchors.bottom: parent.bottom
-              width: 2
-              radius: 1
+              width: Theme.spaceXXS
+              radius: Theme.pillRadius
               color: modelData.accent
-              opacity: 0.8
             }
 
             Column {
@@ -193,27 +208,29 @@ PopupWindow {
               anchors.rightMargin: Theme.spaceS
               anchors.topMargin: Theme.spaceS
               anchors.bottomMargin: Theme.spaceS
-              spacing: 1
+              spacing: Theme.spaceXXS
 
               Row {
                 width: parent.width
-                spacing: 5
+                spacing: Theme.spaceXS
 
                 Text {
-                  width: parent.width - 72
+                  width: parent.width - countryLabel.implicitWidth - parent.spacing
                   text: modelData.name
                   color: Theme.widgetTextColor
-                  font.pixelSize: 11
+                  font.family: Theme.fontFamily
+                  font.pixelSize: Theme.fontSizeSmall
                   font.weight: Font.Medium
                   elide: Text.ElideRight
                 }
 
                 Text {
-                  width: 67
+                  id: countryLabel
+                  width: implicitWidth
                   text: modelData.country
-                  color: Theme.widgetInactiveIconColor
+                  color: Theme.withAlpha(Theme.surfaceText, 0.78)
                   font.family: Theme.fontFamily
-                  font.pixelSize: 7
+                  font.pixelSize: Theme.fontSizeSmall
                   horizontalAlignment: Text.AlignRight
                   elide: Text.ElideRight
                 }
@@ -221,16 +238,17 @@ PopupWindow {
 
               Text {
                 text: root.formatTime(modelData.timeZone)
-                color: modelData.accent
+                color: Theme.widgetTextColor
                 font.family: Theme.fontFamily
-                font.pixelSize: 23
+                font.pixelSize: Theme.fontSizeMedium * 2
                 font.weight: Font.DemiBold
               }
 
               Text {
                 text: root.formatDate(modelData.timeZone)
-                color: Theme.widgetInactiveIconColor
-                font.pixelSize: 9
+                color: Theme.withAlpha(Theme.surfaceText, 0.78)
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeSmall
               }
             }
           }
@@ -239,9 +257,10 @@ PopupWindow {
 
       Text {
         width: parent.width
-        text: qsTr("Atualização automática a cada 30 segundos enquanto aberto")
-        color: Theme.withAlpha(Theme.widgetInactiveIconColor, 0.72)
-        font.pixelSize: 9
+        text: qsTr("Atualiza a cada 30 segundos enquanto aberto")
+        color: Theme.withAlpha(Theme.surfaceText, 0.78)
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.fontSizeSmall
         horizontalAlignment: Text.AlignRight
       }
     }

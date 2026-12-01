@@ -444,7 +444,7 @@ BasePill {
             }
 
             Text {
-              text: "SYSTEM CONTROL  /  LIVE TELEMETRY"
+              text: qsTr("Atalhos rápidos · estado do sistema")
               color: Theme.widgetInactiveIconColor
               font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall - 2
@@ -472,10 +472,10 @@ BasePill {
                 anchors.verticalCenter: parent.verticalCenter
               }
               Text {
-                text: "LIVE"
+                text: qsTr("AO VIVO")
                 color: Theme.secondary
                 font.family: Theme.fontFamily
-                font.pixelSize: 8
+                font.pixelSize: Theme.fontSizeSmall - 3
                 font.bold: true
                 anchors.verticalCenter: parent.verticalCenter
               }
@@ -485,7 +485,7 @@ BasePill {
           Text {
             anchors.right: parent.right
             anchors.top: parent.top
-            text: "CLOSE  ×"
+            text: qsTr("Fechar  ×")
             color: Theme.primary
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall - 1
@@ -509,20 +509,20 @@ BasePill {
             Text {
               anchors.left: parent.left
               anchors.verticalCenter: parent.verticalCenter
-              text: "SYSTEM TELEMETRY"
+              text: qsTr("Visão do sistema")
               color: Theme.widgetInactiveIconColor
               font.family: Theme.fontFamily
-              font.pixelSize: Theme.fontSizeSmall - 2
+              font.pixelSize: Theme.fontSizeSmall
               font.weight: Font.DemiBold
             }
 
             Text {
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
-              text: "RESOURCE STATUS"
+              text: qsTr("Em tempo real")
               color: Theme.tertiary
               font.family: Theme.fontFamily
-              font.pixelSize: Theme.fontSizeSmall - 3
+              font.pixelSize: Theme.fontSizeSmall - 1
             }
           }
 
@@ -535,7 +535,7 @@ BasePill {
                 {
                   label: "CPU",
                   icon: "memory",
-                  description: "PROCESSOR LOAD",
+                  description: qsTr("Carga do processador"),
                   value: Math.round(SystemStatsService.cpuUsage) + "%",
                   level: SystemStatsService.cpuUsage,
                   tint: SystemStatsService.cpuUsage >= 85 ? Theme.error
@@ -544,7 +544,7 @@ BasePill {
                 {
                   label: "RAM",
                   icon: "developer_board",
-                  description: "MEMORY IN USE",
+                  description: qsTr("Memória em uso"),
                   value: Math.round(SystemStatsService.memoryUsage) + "%",
                   level: SystemStatsService.memoryUsage,
                   tint: SystemStatsService.memoryUsage >= 90 ? Theme.error
@@ -553,7 +553,7 @@ BasePill {
                 {
                   label: "TEMP",
                   icon: "device_thermostat",
-                  description: "CPU TEMPERATURE",
+                  description: qsTr("Temperatura da CPU"),
                   value: SystemStatsService.cpuTemperature > 0
                     ? Math.round(SystemStatsService.cpuTemperature) + "°C"
                     : "--",
@@ -565,7 +565,7 @@ BasePill {
                 {
                   label: "DISK",
                   icon: "database",
-                  description: "STORAGE USED",
+                  description: qsTr("Armazenamento usado"),
                   value: Math.round(SystemStatsService.diskUsage) + "%",
                   level: SystemStatsService.diskUsage,
                   tint: SystemStatsService.diskUsage >= 90 ? Theme.error
@@ -667,20 +667,20 @@ BasePill {
           Text {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            text: "DEVICE LINKS"
+            text: qsTr("Conexões e áudio")
             color: Theme.widgetInactiveIconColor
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall - 2
+            font.pixelSize: Theme.fontSizeSmall
             font.weight: Font.DemiBold
           }
 
           Text {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            text: "01  /  CONNECTION MATRIX"
+            text: qsTr("3 controles")
             color: Theme.tertiary
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall - 2
+            font.pixelSize: Theme.fontSizeSmall - 1
           }
         }
 
@@ -709,8 +709,8 @@ BasePill {
             subtitle: root.adapter && root.adapter.enabled
               ? (root.connectedBluetoothDevice
                 ? (root.connectedBluetoothDevice.name || root.connectedBluetoothDevice.deviceName || root.connectedBluetoothDevice.address)
-                : "On")
-              : "Off"
+                : qsTr("Ligado"))
+              : qsTr("Desligado")
             sensitiveSubtitle: !!root.connectedBluetoothDevice
             active: !!root.adapter && root.adapter.enabled && root.activeQuickSection === "bluetooth"
             available: root.adapter !== null
@@ -721,9 +721,9 @@ BasePill {
             width: (parent.width - parent.spacing * 2) / 3
             height: parent.height
             iconName: root.volumeIcon()
-            title: "Sound"
+            title: qsTr("Som")
             subtitle: root.audioReady
-              ? Math.round(root.activeSink.audio.volume * 100) + "%" : "Unavailable"
+              ? Math.round(root.activeSink.audio.volume * 100) + "%" : qsTr("Indisponível")
             active: root.activeQuickSection === "sound"
             available: root.audioReady
             onClicked: root.toggleQuickSection("sound")

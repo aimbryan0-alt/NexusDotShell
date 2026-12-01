@@ -11,6 +11,11 @@ Rectangle {
   property bool daily: true
   property var forecastData: null
   property bool dense: false
+  property bool forecastHovered: false
+
+  HoverHandler {
+    onHoveredChanged: root.forecastHovered = hovered
+  }
 
   readonly property bool isCurrent: {
     if (!date) return false
@@ -56,8 +61,10 @@ Rectangle {
   ]
 
   readonly property color forecastAccent: daily ? Theme.primary : Theme.secondary
-  color: isCurrent ? Theme.withAlpha(forecastAccent, 0.14) : Theme.nestedSurface
-  border.color: isCurrent ? Theme.withAlpha(forecastAccent, 0.48) : Theme.withAlpha(Theme.outline, 0.12)
+  color: isCurrent ? Theme.withAlpha(forecastAccent, 0.14)
+    : root.forecastHovered ? Theme.surfaceContainerHighest : Theme.nestedSurface
+  border.color: isCurrent ? Theme.withAlpha(forecastAccent, 0.48)
+    : root.forecastHovered ? Theme.popupBorderColor : Theme.withAlpha(Theme.outline, 0.12)
   border.width: 1
 
   Behavior on color {

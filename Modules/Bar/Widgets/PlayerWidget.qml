@@ -313,6 +313,7 @@ BasePill {
           mipmap: true
           smooth: true
           visible: status === Image.Ready
+          opacity: 0.16
           onStatusChanged: {
             if (status === Image.Error)
               root.fallbackFromLowResolutionArtwork(0)
@@ -324,9 +325,9 @@ BasePill {
         Rectangle {
           anchors.fill: parent
           gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(5 / 255, 8 / 255, 15 / 255, 0.72) }
-            GradientStop { position: 0.52; color: Qt.rgba(5 / 255, 8 / 255, 15 / 255, 0.38) }
-            GradientStop { position: 1.0; color: Qt.rgba(5 / 255, 8 / 255, 15 / 255, 0.68) }
+            GradientStop { position: 0.0; color: Theme.withAlpha(Theme.paperSurfaceColor, 0.92) }
+            GradientStop { position: 0.52; color: Theme.withAlpha(Theme.paperSurfaceColor, 0.82) }
+            GradientStop { position: 1.0; color: Theme.withAlpha(Theme.paperSurfaceColor, 0.94) }
           }
         }
       }
@@ -355,8 +356,8 @@ BasePill {
 
             Repeater {
               model: root.hasMedia && !root.isWallpaperPlayer(root.player)
-                ? [{ label: "PLAYER", lyrics: false }, { label: "LETRAS", lyrics: true }]
-                : [{ label: "PLAYER", lyrics: false }]
+                ? [{ label: qsTr("Faixa"), lyrics: false }, { label: qsTr("Letras"), lyrics: true }]
+                : [{ label: qsTr("Faixa"), lyrics: false }]
 
               delegate: Item {
                 required property var modelData
@@ -792,32 +793,29 @@ BasePill {
           id: trackTitle
           width: parent.width
           height: 74
-          text: root.player ? (root.player.trackTitle || "Unknown track") : ""
-          color: Qt.lighter(root.playerAccentColor, 1.5)
-          font.family: "Gabarito"
-          font.pixelSize: 34
-          font.weight: Font.Black
-          font.capitalization: Font.AllUppercase
+          text: root.player ? (root.player.trackTitle || qsTr("Faixa desconhecida")) : ""
+          color: Theme.surfaceText
+          font.family: Theme.fontFamily
+          font.pixelSize: Theme.fontSizeMedium * 2.2
+          font.weight: Font.DemiBold
           fontSizeMode: Text.Fit
           minimumPixelSize: 17
-          style: Text.Outline
-          styleColor: Qt.darker(root.playerAccentColor, 1.5)
           maximumLineCount: 2
           wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-          horizontalAlignment: Text.AlignHCenter
+          horizontalAlignment: Text.AlignLeft
           verticalAlignment: Text.AlignVCenter
         }
 
         Text {
           width: parent.width
           height: 24
-          text: root.player ? (root.player.trackArtist || "Unknown Artist") : ""
+          text: root.player ? (root.player.trackArtist || qsTr("Artista desconhecido")) : ""
           color: Theme.surfaceText
           font.family: Theme.fontFamily
           font.pixelSize: 15
           font.weight: Font.DemiBold
           elide: Text.ElideRight
-          horizontalAlignment: Text.AlignHCenter
+          horizontalAlignment: Text.AlignLeft
           verticalAlignment: Text.AlignVCenter
         }
 
@@ -829,9 +827,8 @@ BasePill {
           font.family: Theme.fontFamily
           font.pixelSize: 12
           font.weight: Font.Medium
-          font.capitalization: Font.AllUppercase
           elide: Text.ElideRight
-          horizontalAlignment: Text.AlignHCenter
+          horizontalAlignment: Text.AlignLeft
           verticalAlignment: Text.AlignVCenter
         }
       }

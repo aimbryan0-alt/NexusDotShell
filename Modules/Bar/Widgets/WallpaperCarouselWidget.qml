@@ -36,9 +36,9 @@ BasePill {
   }
 
   Accessible.name: root.itemCount > 0
-    ? qsTr("Wallpaper %1 of %2. Click to change, right-click to open the library.")
+    ? qsTr("Papel de parede %1 de %2. Clique para trocar; clique direito para abrir a biblioteca.")
         .arg(root.itemIndex).arg(root.itemCount)
-    : qsTr("Open the wallpaper library")
+    : qsTr("Abrir biblioteca de papéis de parede")
 
   onClicked: root.changeWallpaper(1)
   onRightClicked: WallpaperService.openOverview(root.screen)
