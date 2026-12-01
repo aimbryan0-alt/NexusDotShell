@@ -638,7 +638,12 @@ Singleton {
   }
 
   function effectiveStackForScreen(screen) {
-    return root.stackForScope("workspace", screen)
+    // The selected apply scope also controls the visible stack. Global must
+    // bypass saved monitor/workspace overrides without deleting them.
+    const configuredScope = SettingsData.wallpaperApplyScope
+    const scope = configuredScope === "monitor" || configuredScope === "workspace"
+      ? configuredScope : "global"
+    return root.stackForScope(scope, screen)
   }
 
   function allWallpaperLayers() {
@@ -671,7 +676,7 @@ Singleton {
       return qsTr("Workspace target: %1").arg(root.workspaceLabelForScreen(screen))
     if (scope === "monitor")
       return qsTr("Monitor target: %1").arg(root.monitorKeyForScreen(screen))
-    return qsTr("All monitors")
+    return qsTr("All monitors and workspaces")
   }
 
   function hasWorkspaceOverrideForScreen(screen) {
