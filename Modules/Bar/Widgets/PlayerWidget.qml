@@ -282,6 +282,9 @@ BasePill {
     color: Theme.popupSurfaceColor
     border.width: 1
     border.color: Theme.popupBorderColor
+    focus: true
+    Keys.priority: Keys.BeforeItem
+    Keys.onEscapePressed: root.overviewOpen = false
     Rectangle {
       anchors.fill: parent
       anchors.margins: 1
@@ -412,6 +415,32 @@ BasePill {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: SettingsData.set("lyricsHudEnabled", !SettingsData.lyricsHudEnabled)
+              }
+            }
+
+            Rectangle {
+              width: 28
+              height: 28
+              anchors.verticalCenter: parent.verticalCenter
+              radius: Theme.pillRadius
+              color: closePlayerMouse.containsMouse
+                ? Theme.withAlpha(Theme.error, Theme.stateHoverOpacity)
+                : "transparent"
+
+              DmsIcon {
+                anchors.centerIn: parent
+                name: "close"
+                size: Theme.iconSizeSmall
+                color: closePlayerMouse.containsMouse
+                  ? Theme.error : Theme.surfaceText
+              }
+
+              MouseArea {
+                id: closePlayerMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.overviewOpen = false
               }
             }
           }

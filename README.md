@@ -149,6 +149,9 @@ by this first iteration.
   The wallpaper shortcut opens a separate Omarchy-style image-card switcher;
   the clock overlay retains the full library and settings. Slideshow rotation
   and cover/contain fitting are configurable and persisted in `settings.json`.
+  The bar wallpaper tile previews the active wallpaper: click or scroll to
+  switch in the configured global, monitor, or workspace scope, and right-click
+  to open the full wallpaper library.
   File and folder selection uses the optional Zenity portal/GTK chooser when
   available, with Qt Quick dialogs as a fallback.
 - **Wallpaper videos and streams (optional):** Requires the Qt Multimedia QML

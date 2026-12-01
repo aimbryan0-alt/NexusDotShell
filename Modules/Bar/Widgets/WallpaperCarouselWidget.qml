@@ -4,63 +4,75 @@ import qs.Common
 import qs.Modules.Bar.Widgets
 import qs.Services
 
-// Tiny local wallpaper carousel. It only rotates through the already-scanned
-// wallpaper library; it does not download images or change the desktop.
+// Compact wallpaper control. It previews the active wallpaper and switches
+// through the configured library without downloading or duplicating service state.
 BasePill {
   id: root
 
-  property int imageIndex: 0
+  readonly property string applyScope: ["global", "monitor", "workspace"]
+    .includes(SettingsData.wallpaperApplyScope)
+    ? SettingsData.wallpaperApplyScope : "global"
+  readonly property string activeSource:
+    WallpaperService.sourceForTarget(root.applyScope, root.screen)
+  readonly property string activeType:
+    WallpaperService.typeForTarget(root.applyScope, root.screen)
+  readonly property int itemCount:
+    WallpaperService.switcherItemCount(root.applyScope, root.screen)
+  readonly property int itemIndex: root.itemCount > 0
+    ? WallpaperService.currentSwitcherIndex(root.applyScope, root.screen) + 1 : 0
+  readonly property bool hasImagePreview:
+    root.activeSource.length > 0 && root.activeType === "image"
 
-  readonly property var images: WallpaperService.items || []
-  readonly property string currentImage: root.images.length > 0
-    ? String(root.images[root.imageIndex % root.images.length])
-    : ""
-
-  function nextImage() {
-    if (root.images.length > 1)
-      root.imageIndex = (root.imageIndex + 1) % root.images.length
-    else if (root.images.length === 1)
-      root.imageIndex = 0
-    else
+  function changeWallpaper(direction) {
+    if (root.itemCount < 2) {
       WallpaperService.openOverview(root.screen)
+      return
+    }
+
+    if (direction < 0)
+      WallpaperService.previousWallpaper(root.applyScope, root.screen)
+    else
+      WallpaperService.nextWallpaper(root.applyScope, root.screen)
   }
 
-  onClicked: root.nextImage()
+  Accessible.name: root.itemCount > 0
+    ? qsTr("Wallpaper %1 of %2. Click to change, right-click to open the library.")
+        .arg(root.itemIndex).arg(root.itemCount)
+    : qsTr("Open the wallpaper library")
 
-  onImagesChanged: {
-    if (root.imageIndex >= root.images.length)
-      root.imageIndex = 0
-  }
-
-  Timer {
-    interval: 18000
-    repeat: true
-    running: root.visible && root.images.length > 1
-    onTriggered: root.nextImage()
+  onClicked: root.changeWallpaper(1)
+  onRightClicked: WallpaperService.openOverview(root.screen)
+  onWheel: function(wheelEvent) {
+    if (wheelEvent.angleDelta.y > 0)
+      root.changeWallpaper(-1)
+    else if (wheelEvent.angleDelta.y < 0)
+      root.changeWallpaper(1)
+    wheelEvent.accepted = true
   }
 
   content: Component {
     Item {
-      implicitWidth: 30
-      implicitHeight: 30
+      implicitWidth: 36
+      implicitHeight: 36
 
       Rectangle {
         anchors.fill: parent
-        radius: 9
-        color: Theme.withAlpha(Theme.primary, 0.10)
+        radius: Theme.cornerRadius
+        color: root.activeType === "color" && root.activeSource.length > 0
+          ? root.activeSource : Theme.withAlpha(Theme.primary, 0.10)
         border.width: 1
-        border.color: Theme.withAlpha(Theme.primary, 0.55)
+        border.color: Theme.withAlpha(Theme.primary, 0.65)
         clip: true
 
         OpacityMask {
           anchors.fill: parent
-          anchors.margins: 2
-          visible: root.currentImage !== ""
+          anchors.margins: Theme.spaceXXS
+          visible: root.hasImagePreview
           cached: true
 
           source: Image {
             anchors.fill: parent
-            source: root.currentImage
+            source: root.hasImagePreview ? root.activeSource : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: true
@@ -69,31 +81,42 @@ BasePill {
           }
 
           maskSource: Rectangle {
-            width: 26
-            height: 26
-            radius: 7
+            width: 32
+            height: 32
+            radius: Theme.hoverRadius
             color: "white"
           }
         }
 
         DmsIcon {
           anchors.centerIn: parent
-          name: "wallpaper"
-          size: 16
+          name: root.activeType === "video" ? "movie"
+            : root.activeType === "audio" ? "music_note" : "wallpaper"
+          size: Theme.iconSizeSmall
           color: Theme.primary
-          visible: root.currentImage === ""
+          visible: !root.hasImagePreview
         }
 
         Rectangle {
           anchors.right: parent.right
           anchors.bottom: parent.bottom
-          anchors.margins: 3
-          width: 5
-          height: 5
-          radius: 2
-          color: Theme.tertiary
+          anchors.margins: Theme.spaceXXS
+          visible: root.itemCount > 0
+          width: countLabel.implicitWidth + Theme.spaceXXS * 2
+          height: countLabel.implicitHeight + Theme.spaceXXS
+          radius: Theme.pillRadius
+          color: Theme.surfaceContainerHighest
           border.width: 1
-          border.color: Theme.surface
+          border.color: Theme.withAlpha(Theme.primary, 0.55)
+
+          Text {
+            id: countLabel
+            anchors.centerIn: parent
+            text: root.itemIndex
+            color: Theme.surfaceText
+            font.family: Theme.monoFontFamily
+            font.pixelSize: Theme.fontSizeSmall
+          }
         }
       }
     }

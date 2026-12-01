@@ -19,10 +19,10 @@ Item {
     typeof SettingsData !== "undefined" && SettingsData.barTransparency !== 0
 
   Component { id: launcherButtonComp; LauncherButton {} }
+  Component { id: profileComp; ProfileWidget {} }
   Component { id: submapComp; SubmapWidget {} }
   Component { id: workspaceSwitcherComp; WorkspacesWidget {} }
   Component { id: runningAppsComp; RunningAppsWidget {} }
-  Component { id: focusedWindowComp; FocusedWindowWidget {} }
   Component { id: playerComp; PlayerWidget {} }
   Component { id: clockComp; ClockWidget {} }
   Component { id: systemTrayComp; SystemTrayWidget {} }
@@ -40,10 +40,10 @@ Item {
   function registryFor(id) {
     switch (id) {
     case "launcherButton": return launcherButtonComp
+    case "profileButton": return profileComp
     case "submap": return submapComp
     case "workspaceSwitcher": return workspaceSwitcherComp
     case "runningApps": return runningAppsComp
-    case "focusedWindow": return focusedWindowComp
     case "player": return playerComp
     case "clock": return clockComp
     case "systemTray": return systemTrayComp
@@ -92,9 +92,10 @@ Item {
       if (!entry || entry.enabled !== true)
         continue
 
-      // Omitir o título da janela ativa da barra.
+      // Window titles are intentionally omitted from the Nexus bar.
       if (entry.id === "focusedWindow")
         continue
+
       if (groupCpuMemory && entry.id === "memUsage")
         continue
 
@@ -115,12 +116,6 @@ Item {
 
       var obj = comp.createObject(hostRow, initProps)
       if (obj) {
-        if (entry.id === "focusedWindow") {
-          const titleWidget = obj
-          obj.maxWidth = Qt.binding(function() {
-            return root.titleSpaceFor(titleWidget)
-          })
-        }
         root._created.push(obj)
       } else {
         console.error("MQBAR failed to create obj for:", entry.id)
@@ -136,29 +131,6 @@ Item {
     root.fillRow(SettingsData.barLeftWidgets, leftRow)
     root.fillRow(SettingsData.barCenterWidgets, centerRow)
     root.fillRow(SettingsData.barRightWidgets, rightRow)
-  }
-
-  function titleSpaceFor(titleWidget) {
-    var usedWidth = 0
-    var count = 0
-
-    for (var i = 0; i < leftRow.children.length; i++) {
-      var child = leftRow.children[i]
-      if (child === titleWidget)
-        break
-      if (!child.visible)
-        continue
-      if (count > 0)
-        usedWidth += root.spacing
-      usedWidth += child.width
-      count++
-    }
-
-    if (count > 0)
-      usedWidth += root.spacing
-
-    return Math.max(0, Math.min(190,
-      centerRow.x - root.laneGap - leftRow.x - usedWidth))
   }
 
   Component.onCompleted: root.rebuild()

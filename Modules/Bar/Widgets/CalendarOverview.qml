@@ -187,6 +187,10 @@ PopupWindow {
         visible = !visible;
     }
 
+    function close() {
+        visible = false;
+    }
+
     function startEditingLifeProgress() {
         showMementoMori = true;
         editingLifeProgress = true;
@@ -301,6 +305,9 @@ PopupWindow {
         color: Theme.popupSurfaceColor
         border.width: 1
         border.color: Theme.popupBorderColor
+        focus: true
+        Keys.priority: Keys.BeforeItem
+        Keys.onEscapePressed: root.close()
 
         Row {
             anchors.fill: parent
@@ -833,7 +840,7 @@ PopupWindow {
                                 locale: "C"
                             }
                             onAccepted: lifeExpectancyInput.forceActiveFocus()
-                            Keys.onEscapePressed: root.editingLifeProgress = false
+                            Keys.onEscapePressed: root.close()
 
                             background: Rectangle {
                                 radius: Theme.cornerRadius
@@ -871,7 +878,7 @@ PopupWindow {
                                 locale: "C"
                             }
                             onAccepted: root.saveLifeProgress()
-                            Keys.onEscapePressed: root.editingLifeProgress = false
+                            Keys.onEscapePressed: root.close()
 
                             background: Rectangle {
                                 radius: Theme.cornerRadius
@@ -941,7 +948,7 @@ PopupWindow {
                         }
 
                         Text {
-                            width: parent.width - 70
+                            width: parent.width - 112
                             height: parent.height
                             text: qsTr("Agenda")
                             color: Theme.widgetTextColor
@@ -976,6 +983,31 @@ PopupWindow {
                                 }
                             }
 
+                        }
+
+                        Rectangle {
+                            width: 32
+                            height: 28
+                            radius: Theme.hoverRadius
+                            color: closeCalendarMouse.containsMouse
+                                ? Theme.withAlpha(Theme.error, Theme.stateHoverOpacity)
+                                : "transparent"
+
+                            DmsIcon {
+                                anchors.centerIn: parent
+                                name: "close"
+                                size: Theme.iconSizeSmall
+                                color: closeCalendarMouse.containsMouse
+                                    ? Theme.error : Theme.widgetInactiveIconColor
+                            }
+
+                            MouseArea {
+                                id: closeCalendarMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.close()
+                            }
                         }
 
                     }

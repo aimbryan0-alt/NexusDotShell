@@ -81,6 +81,9 @@ PopupWindow {
     color: Theme.popupSurfaceColor
     border.width: 1
     border.color: Theme.popupBorderColor
+    focus: true
+    Keys.priority: Keys.BeforeItem
+    Keys.onEscapePressed: root.close()
 
     Column {
       id: column
@@ -504,6 +507,7 @@ PopupWindow {
               }
               onTextChanged: root.searchLocations(text)
               onAccepted: applyLocation()
+              Keys.onEscapePressed: root.close()
             }
           }
 

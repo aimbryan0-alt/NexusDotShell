@@ -81,6 +81,9 @@ PopupWindow {
     color: Theme.popupSurfaceColor
     border.width: 1
     border.color: Theme.popupBorderColor
+    focus: true
+    Keys.priority: Keys.BeforeItem
+    Keys.onEscapePressed: root.visible = false
 
     Column {
       anchors.fill: parent
@@ -119,7 +122,7 @@ PopupWindow {
           }
         }
 
-        Item { width: Math.max(0, parent.width - 210); height: 1 }
+        Item { width: Math.max(0, parent.width - 242); height: 1 }
 
         Text {
           anchors.verticalCenter: parent.verticalCenter
@@ -128,6 +131,31 @@ PopupWindow {
           font.family: Theme.fontFamily
           font.pixelSize: 9
           font.weight: Font.DemiBold
+        }
+
+        Rectangle {
+          width: 28
+          height: 28
+          anchors.verticalCenter: parent.verticalCenter
+          radius: Theme.pillRadius
+          color: closeClockMouse.containsMouse
+            ? Theme.withAlpha(Theme.error, Theme.stateHoverOpacity)
+            : "transparent"
+
+          DmsIcon {
+            anchors.centerIn: parent
+            name: "close"
+            size: Theme.iconSizeSmall
+            color: closeClockMouse.containsMouse ? Theme.error : Theme.widgetInactiveIconColor
+          }
+
+          MouseArea {
+            id: closeClockMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.visible = false
+          }
         }
       }
 

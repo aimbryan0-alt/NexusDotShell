@@ -156,7 +156,8 @@ Item {
     }
 
     visible: !barWindow.specialWorkspaceFullscreen
-      && !barWindow.regularWorkspaceFullscreen
+      && (!barWindow.regularWorkspaceFullscreen
+        || barWindow.specialWorkspaceOverFullscreen)
     implicitHeight: Theme.barHeight + Theme.space2() * 2
     color: "transparent"
     surfaceFormat.opaque: false

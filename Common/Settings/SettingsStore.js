@@ -3,7 +3,7 @@
 .import "./SettingsSpec.js" as SpecModule
 .import "./SpecUtil.js" as Util
 
-var CONFIG_VERSION = 18;
+var CONFIG_VERSION = 19;
 
 function parse(root, jsonObj) {
     var SPEC = SpecModule.SPEC;
@@ -376,6 +376,26 @@ function migrateToVersion(obj, targetVersion) {
         settings.barLeftWidgets = leftForV18;
         settings.barCenterWidgets = centerForV18;
         settings.barRightWidgets = rightForV18;
+    }
+    if (currentVersion < 19) {
+        var leftForProfile = Array.isArray(settings.barLeftWidgets)
+            ? settings.barLeftWidgets.slice()
+            : Util.cloneDef(SpecModule.SPEC["barLeftWidgets"].def);
+        leftForProfile = leftForProfile.filter(function(widget) {
+            return !widget || widget.id !== "focusedWindow";
+        });
+        if (!leftForProfile.some(function(widget) {
+            return widget && widget.id === "profileButton";
+        })) {
+            var launcherIndex = leftForProfile.findIndex(function(widget) {
+                return widget && widget.id === "launcherButton";
+            });
+            leftForProfile.splice(launcherIndex >= 0 ? launcherIndex + 1 : 0, 0, {
+                id: "profileButton",
+                enabled: true
+            });
+        }
+        settings.barLeftWidgets = leftForProfile;
     }
     settings.configVersion = targetVersion;
     return settings;

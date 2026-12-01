@@ -27,6 +27,8 @@ Singleton {
   property int activeIndex: -1
   property int serial: 0
   property int fetchSerial: 0
+  property string fetchKey: ""
+  property var lookupCache: ({})
   property int lyricsViewRefCount: 0
 
   function addLyricsViewRef() {
@@ -41,8 +43,11 @@ Singleton {
 
   onTrackKeyChanged: {
     root.serial++
-    lookupDelay.restart()
+    if (lyricsFetcher.running)
+      lyricsFetcher.running = false
     root.clearLyrics()
+    root.useEmbeddedLyrics("loading")
+    lookupDelay.restart()
   }
 
   Process {
@@ -50,10 +55,11 @@ Singleton {
     running: false
     command: []
     stdout: StdioCollector {
-      onStreamFinished: root.receiveLookup(text, root.fetchSerial)
+      onStreamFinished: root.receiveLookup(text, root.fetchSerial, root.fetchKey)
     }
     onExited: function(exitCode) {
-      if (exitCode !== 0 && root.state === "loading" && root.fetchSerial === root.serial)
+      if (exitCode !== 0 && root.state === "loading"
+          && root.fetchSerial === root.serial && !root.hasLyrics)
         root.useEmbeddedLyrics("error")
       else if (root.fetchSerial !== root.serial)
         lookupDelay.restart()
@@ -83,6 +89,7 @@ Singleton {
   function retry() {
     root.serial++
     root.clearLyrics()
+    root.useEmbeddedLyrics("loading")
     lookupDelay.restart()
   }
 
@@ -109,12 +116,23 @@ Singleton {
       root.state = "none"
       return
     }
+    const key = root.cacheKey()
+    if (Object.prototype.hasOwnProperty.call(root.lookupCache, key)) {
+      const cached = root.lookupCache[key]
+      if (cached)
+        root.applyResult(cached)
+      else if (!root.hasLyrics)
+        root.useEmbeddedLyrics("none")
+      return
+    }
     if (lyricsFetcher.running) {
       lookupDelay.restart()
       return
     }
-    root.state = "loading"
+    if (!root.hasLyrics)
+      root.state = "loading"
     root.fetchSerial = root.serial
+    root.fetchKey = key
     const title = root.searchTrackTitle(root.player.trackTitle)
     const artist = root.searchArtistName(root.player.trackArtist)
     const args = [
@@ -140,7 +158,23 @@ Singleton {
     return String(value || "").split(/\s+(?:and|&|feat\.?|ft\.?|with)\s+|[,;]/i)[0].trim()
   }
 
-  function receiveLookup(text, token) {
+  function cacheKey() {
+    const title = root.normalizeTrackText(root.searchTrackTitle(root.player.trackTitle))
+    const artist = root.normalizeArtistText(root.player.trackArtist || "")
+    const duration = Math.round(Number(root.player.length) || 0)
+    return title + "|" + artist + "|" + duration
+  }
+
+  function cacheLookup(key, value) {
+    const updated = Object.assign({}, root.lookupCache)
+    updated[key] = value
+    const keys = Object.keys(updated)
+    if (keys.length > 40)
+      delete updated[keys[0]]
+    root.lookupCache = updated
+  }
+
+  function receiveLookup(text, token, key) {
     if (token !== root.serial)
       return
     let results
@@ -148,11 +182,14 @@ Singleton {
       results = JSON.parse(text.trim())
     } catch (error) {
       console.warn("LyricsService: invalid LRCLIB response:", error)
-      root.useEmbeddedLyrics("error")
+      if (!root.hasLyrics)
+        root.useEmbeddedLyrics("error")
       return
     }
     if (!Array.isArray(results) || results.length === 0) {
-      root.useEmbeddedLyrics("none")
+      root.cacheLookup(key, null)
+      if (!root.hasLyrics)
+        root.useEmbeddedLyrics("none")
       return
     }
     const targetTitle = root.normalizeTrackText(root.searchTrackTitle(root.player.trackTitle))
@@ -162,16 +199,20 @@ Singleton {
       root.matchScore(a, targetTitle, targetArtist, duration))
     const match = results[0]
     if (!match || (!match.plainLyrics && !match.syncedLyrics && !match.instrumental)) {
-      root.useEmbeddedLyrics("none")
+      root.cacheLookup(key, null)
+      if (!root.hasLyrics)
+        root.useEmbeddedLyrics("none")
       return
     }
-    root.applyResult({
+    const result = {
       found: true,
       instrumental: match.instrumental === true,
       plain: match.plainLyrics || "",
       synced: root.parseLrc(match.syncedLyrics || ""),
       attribution: { name: "LRCLIB", url: "https://lrclib.net" }
-    })
+    }
+    root.cacheLookup(key, result)
+    root.applyResult(result)
   }
 
   function normalizeTrackText(value) {

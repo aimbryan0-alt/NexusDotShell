@@ -60,10 +60,10 @@ var SPEC = {
         // Navigation and frequently used applications.
         def: [
             { id: "launcherButton", enabled: true },
+            { id: "profileButton", enabled: true },
             { id: "submap", enabled: true },
             { id: "workspaceSwitcher", enabled: true },
             { id: "runningApps", enabled: true },
-            { id: "focusedWindow", enabled: true },
             { id: "player", enabled: true }
         ]
     },
@@ -82,7 +82,6 @@ var SPEC = {
             { id: "cpuUsage", enabled: true },
             { id: "memUsage", enabled: true },
             { id: "diskUsage", enabled: true },
-            { id: "battery", enabled: true },
             { id: "notepadButton", enabled: true },
             { id: "notificationButton", enabled: true },
             { id: "wallpaperCarousel", enabled: true }
