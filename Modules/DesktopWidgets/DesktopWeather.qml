@@ -75,7 +75,8 @@ PanelWindow {
       radius: Theme.popupRadius
       color: Theme.surfaceContainer
       border.width: 1
-      border.color: Theme.outlineVariant
+      border.color: Theme.pixelUiEnabled
+        ? Theme.withAlpha(Theme.secondary, 0.48) : Theme.outlineVariant
     }
 
     Column {
@@ -89,11 +90,22 @@ PanelWindow {
 
         Text {
           anchors.left: parent.left
+          anchors.leftMargin: weatherAccent.visible
+            ? weatherAccent.width + Theme.spaceXXS : 0
           anchors.verticalCenter: parent.verticalCenter
           text: "WEATHER"
           color: Theme.primary
-          font.family: Theme.fontFamily
+          font.family: Theme.monoFontFamily
           font.pixelSize: 9
+        }
+
+        PixelAccent {
+          id: weatherAccent
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          visible: Theme.pixelUiEnabled
+          compact: true
+          active: WeatherService.weather.loading
         }
 
         Text {
@@ -101,7 +113,7 @@ PanelWindow {
           anchors.verticalCenter: parent.verticalCenter
           text: WeatherService.weather.loading ? "UPDATING" : "LIVE"
           color: Theme.surfaceVariantText
-          font.family: Theme.fontFamily
+          font.family: Theme.monoFontFamily
           font.pixelSize: 9
         }
       }
@@ -124,7 +136,7 @@ PanelWindow {
           Text {
             text: WeatherService.currentTempText()
             color: Theme.surfaceText
-            font.family: Theme.fontFamily
+            font.family: Theme.monoFontFamily
             font.pixelSize: 30
             font.weight: Font.DemiBold
           }

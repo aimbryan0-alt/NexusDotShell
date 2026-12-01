@@ -1595,7 +1595,7 @@ Item {
 
           Column {
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 78
+            width: parent.width - 86
             spacing: 1
 
             Text {
@@ -1608,13 +1608,25 @@ Item {
               elide: Text.ElideRight
             }
 
-            Text {
+            Row {
               width: parent.width
-              text: qsTr("SYSTEM MONITOR · %1 NÚCLEOS").arg(SystemStatsService.cpuCoreCount)
-              color: Theme.widgetInactiveIconColor
-              font.family: Theme.fontFamily
-              font.pixelSize: 10
-              elide: Text.ElideRight
+              spacing: Theme.spaceXXS
+
+              PixelAccent {
+                visible: Theme.pixelUiEnabled
+                compact: true
+                active: true
+                anchors.verticalCenter: parent.verticalCenter
+              }
+
+              Text {
+                width: parent.width - (Theme.pixelUiEnabled ? 12 : 0)
+                text: qsTr("SYSTEM MONITOR · %1 NÚCLEOS").arg(SystemStatsService.cpuCoreCount)
+                color: Theme.widgetInactiveIconColor
+                font.family: Theme.monoFontFamily
+                font.pixelSize: 10
+                elide: Text.ElideRight
+              }
             }
           }
 

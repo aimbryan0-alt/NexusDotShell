@@ -70,10 +70,12 @@ PanelWindow {
 
     Rectangle {
       anchors.fill: parent
-      radius: 32
+      radius: Theme.popupRadius
       color: Theme.withAlpha(Theme.surfaceDim, 0.91)
       border.width: 1
-      border.color: Theme.withAlpha(Theme.primary, 0.48)
+      border.color: Theme.pixelUiEnabled
+        ? Theme.withAlpha(Theme.tertiary, 0.68)
+        : Theme.withAlpha(Theme.primary, 0.48)
     }
 
     Rectangle {
@@ -93,24 +95,23 @@ PanelWindow {
 
       Row {
         width: parent.width
-        height: 20
+        height: 24
         spacing: 8
 
-        Rectangle {
-          width: 7
-          height: 7
-          radius: 4
+        PixelAccent {
           anchors.verticalCenter: parent.verticalCenter
-          color: LyricsService.state === "ready"
-            ? Theme.primary : Theme.surfaceVariantText
+          visible: Theme.pixelUiEnabled
+          compact: true
+          active: LyricsService.state === "ready"
         }
 
         Text {
-          width: parent.width - 58
+          width: parent.width - 80
+          height: 24
           anchors.verticalCenter: parent.verticalCenter
           text: "Letras"
           color: Theme.primary
-          font.family: Theme.fontFamily
+          font.family: Theme.monoFontFamily
           font.pixelSize: 9
           font.weight: Font.DemiBold
           elide: Text.ElideRight
@@ -118,13 +119,16 @@ PanelWindow {
 
         Text {
           text: "⌖"
+          width: 24
+          height: 24
           anchors.verticalCenter: parent.verticalCenter
           color: Theme.surfaceVariantText
           font.pixelSize: 16
+          horizontalAlignment: Text.AlignHCenter
+          verticalAlignment: Text.AlignVCenter
 
           MouseArea {
             anchors.fill: parent
-            anchors.margins: -7
             cursorShape: Qt.PointingHandCursor
             onClicked: {
               const positions = ["right-center", "left-center", "bottom-right", "bottom-left"]
@@ -136,13 +140,16 @@ PanelWindow {
 
         Text {
           text: "×"
+          width: 24
+          height: 24
           anchors.verticalCenter: parent.verticalCenter
           color: Theme.surfaceVariantText
           font.pixelSize: 19
+          horizontalAlignment: Text.AlignHCenter
+          verticalAlignment: Text.AlignVCenter
 
           MouseArea {
             anchors.fill: parent
-            anchors.margins: -7
             cursorShape: Qt.PointingHandCursor
             onClicked: SettingsData.set("lyricsHudEnabled", false)
           }
@@ -267,7 +274,7 @@ PanelWindow {
             ? (LyricsService.synced ? "●  SYNCED" : "●  LYRICS")
             : LyricsService.state === "loading" ? "◌  SEARCHING" : "●  NEXUS"
           color: Theme.withAlpha(Theme.primary, 0.9)
-          font.family: Theme.fontFamily
+          font.family: Theme.monoFontFamily
           font.pixelSize: 8
         }
       }

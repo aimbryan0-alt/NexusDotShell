@@ -2,9 +2,8 @@ import QtQuick
 import qs.Common
 import qs.Services
 
-// Shared wrapper for bar widgets. Material 3 tonal pill: a surfaceContainerHighest
-// fill with a hover/press state layer (no borders, no decorative accents), plus
-// click / right-click / wheel signals and barIconSize/barTextSize helpers.
+// Shared wrapper for bar widgets. Material 3 tonal pill with a subtle pixel
+// accent, plus click / right-click / wheel signals and sizing helpers.
 // Vertical orientation is supported though the current bar is horizontal.
 Item {
   id: root
@@ -93,6 +92,16 @@ Item {
       radius: background.radius
       hovered: root.isMouseHovered
       pressed: root.isPressed
+    }
+
+    PixelAccent {
+      anchors.right: parent.right
+      anchors.rightMargin: Theme.spaceXS
+      anchors.bottom: parent.bottom
+      anchors.bottomMargin: Theme.spaceXS
+      compact: true
+      active: root.isMouseHovered || root.isPressed
+      visible: Theme.pixelUiEnabled
     }
 
     Loader {

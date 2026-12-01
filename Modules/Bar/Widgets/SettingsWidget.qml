@@ -498,6 +498,42 @@ BasePill {
           }
         }
 
+        Row {
+          width: parent.width
+          height: 68
+          spacing: 6
+
+          QuickSettingsTile {
+            width: (parent.width - parent.spacing * 2) / 3
+            height: parent.height
+            iconName: "grid_3x3"
+            title: qsTr("Pixel HUD")
+            subtitle: SettingsData.pixelUiEnabled ? qsTr("Ativo") : qsTr("Material 3")
+            active: SettingsData.pixelUiEnabled
+            onClicked: SettingsData.set("pixelUiEnabled", !SettingsData.pixelUiEnabled)
+          }
+
+          QuickSettingsTile {
+            width: (parent.width - parent.spacing * 2) / 3
+            height: parent.height
+            iconName: "cloud"
+            title: qsTr("Clima na tela")
+            subtitle: SettingsData.weatherEnabled ? qsTr("Visível") : qsTr("Oculto")
+            active: SettingsData.weatherEnabled
+            onClicked: SettingsData.set("weatherEnabled", !SettingsData.weatherEnabled)
+          }
+
+          QuickSettingsTile {
+            width: (parent.width - parent.spacing * 2) / 3
+            height: parent.height
+            iconName: "music_note"
+            title: qsTr("Letras na tela")
+            subtitle: SettingsData.lyricsHudEnabled ? qsTr("Visível") : qsTr("Oculto")
+            active: SettingsData.lyricsHudEnabled
+            onClicked: SettingsData.set("lyricsHudEnabled", !SettingsData.lyricsHudEnabled)
+          }
+        }
+
         Column {
           width: parent.width
           spacing: 6

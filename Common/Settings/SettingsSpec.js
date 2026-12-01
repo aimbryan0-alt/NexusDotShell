@@ -17,6 +17,7 @@ var SPEC = {
     widgetBackgroundColor: { def: "sc" },
     cornerRadius: { def: 11 },
     fontScale: { def: 0.94 },
+    pixelUiEnabled: { def: true },
 
     // ---- fonts / clock -----------------------------------------------------
     fontFamily: { def: "System Font" },

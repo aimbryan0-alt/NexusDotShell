@@ -37,6 +37,7 @@ Singleton {
   property string widgetBackgroundColor: "sc"
   property int cornerRadius: 11
   property real fontScale: 0.94
+  property bool pixelUiEnabled: true
   property string fontFamily: "System Font"
   property string monoFontFamily: "JetBrainsMono NF"
   property string clockFormat: "24h"

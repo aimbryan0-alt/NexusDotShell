@@ -261,6 +261,8 @@ Singleton {
   // Large Material 3 container (popups, cards, desktop widgets).
   readonly property int popupRadius: 28
   readonly property real popupAlpha: Math.max(0.86, typeof SettingsData !== "undefined" ? SettingsData.popupTransparency : 0.86)
+  readonly property bool pixelUiEnabled: typeof SettingsData !== "undefined"
+    ? SettingsData.pixelUiEnabled : true
   // A softly layered, paper-like M3 sheet, tinted from the active Matugen palette.
   readonly property color paperSurfaceColor: blend(
     surfaceContainer, surfaceContainerHigh, isLightMode ? 0.08 : 0.18
