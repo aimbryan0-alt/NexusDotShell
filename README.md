@@ -152,6 +152,8 @@ by this first iteration.
   The bar wallpaper tile previews the active wallpaper: click or scroll to
   switch in the configured global, monitor, or workspace scope, and right-click
   to open the full wallpaper library.
+  NexusDotShell also includes an original pastel geometric wallpaper in the
+  built-in library folder; it is available without adding a wallpaper directory.
   File and folder selection uses the optional Zenity portal/GTK chooser when
   available, with Qt Quick dialogs as a fallback.
 - **Wallpaper videos and streams (optional):** Requires the Qt Multimedia QML

@@ -1137,9 +1137,14 @@ PanelWindow {
 
                         Text {
                           width: parent.width - groupCount.width - collapseButton.width
-                            - removeDirectoryButton.width - parent.spacing * 3
+                            - (removeDirectoryButton.visible
+                              ? removeDirectoryButton.width + parent.spacing : 0)
+                            - parent.spacing * (removeDirectoryButton.visible ? 3 : 2)
                           anchors.verticalCenter: parent.verticalCenter
-                          text: directoryGroup.modelData.path
+                          text: WallpaperService.isBuiltinDirectory(
+                            directoryGroup.modelData.path
+                          ) ? qsTr("NexusDotShell · built-in")
+                            : directoryGroup.modelData.path
                           color: Theme.surfaceText
                           font.family: Theme.fontFamily
                           font.pixelSize: Theme.fontSizeSmall
@@ -1187,6 +1192,9 @@ PanelWindow {
                           id: removeDirectoryButton
                           width: 72
                           height: parent.height
+                          visible: !WallpaperService.isBuiltinDirectory(
+                            directoryGroup.modelData.path
+                          )
                           radius: Theme.hoverRadius
                           color: removeDirectoryMouse.containsMouse
                             ? Theme.withAlpha(Theme.error, 0.2)
@@ -1954,14 +1962,15 @@ PanelWindow {
           }
         }
 
-        Row {
+        Item {
           width: parent.width
           height: 230
-          spacing: 10
 
           Rectangle {
+            id: previousArrow
             width: 42
             height: 52
+            anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             radius: 15
             color: previousArrowMouse.containsMouse
@@ -1990,7 +1999,11 @@ PanelWindow {
           }
 
           Rectangle {
-            width: parent.width - 104
+            id: previewFrame
+            anchors.left: previousArrow.right
+            anchors.leftMargin: 10
+            anchors.right: nextArrow.left
+            anchors.rightMargin: 10
             height: parent.height
             radius: 16
             color: Theme.withAlpha(Theme.widgetBaseBackgroundColor, 0.65)
@@ -2110,8 +2123,10 @@ PanelWindow {
           }
 
           Rectangle {
+            id: nextArrow
             width: 42
             height: 52
+            anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             radius: 15
             color: nextArrowMouse.containsMouse

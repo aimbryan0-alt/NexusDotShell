@@ -55,4 +55,3 @@ Item {
     color: root.secondaryColor
   }
 }
-***

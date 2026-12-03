@@ -1,22 +1,25 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Common
 import qs.Modules.Bar.Widgets
 
-// Nexus Material 3 bar — three independent floating tonal lanes.
+// A single transparent rail of independent capsules. Excess content scrolls
+// horizontally; it never wraps or paints over another widget.
 Item {
   id: root
 
   property QtObject screen: null
   property QtObject barWindow: null
 
-  readonly property int spacing: Math.max(6,
-    typeof SettingsData !== "undefined" ? SettingsData.barSpacing : 6)
-  readonly property int innerPadding: Math.max(8,
-    typeof SettingsData !== "undefined" ? SettingsData.barInnerPadding : 10)
-  readonly property int laneGap: Math.max(14, root.spacing + 8)
-  readonly property bool backgroundEnabled:
-    typeof SettingsData !== "undefined" && SettingsData.barTransparency !== 0
+  readonly property int spacing: Math.max(Theme.spaceXXS,
+    Math.min(Theme.spaceXS,
+      typeof SettingsData !== "undefined" ? SettingsData.barSpacing : Theme.spaceXXS))
+  readonly property int innerPadding: Math.max(Theme.spaceXS,
+    Math.min(Theme.spaceS,
+      typeof SettingsData !== "undefined" ? SettingsData.barInnerPadding : Theme.spaceXS))
+  readonly property bool groupCpuMemory:
+    root.hasEnabledWidget("cpuUsage") && root.hasEnabledWidget("memUsage")
+
+  implicitHeight: Theme.barHeight + Theme.space2() * 2
 
   Component { id: launcherButtonComp; LauncherButton {} }
   Component { id: profileComp; ProfileWidget {} }
@@ -80,12 +83,9 @@ Item {
 
   property var _created: []
 
-  function fillRow(list, hostRow) {
+  function fillWidgets(list, accent) {
     if (!list)
       return
-
-    const groupCpuMemory =
-      root.hasEnabledWidget("cpuUsage") && root.hasEnabledWidget("memUsage")
 
     for (var i = 0; i < list.length; i++) {
       var entry = list[i]
@@ -96,7 +96,7 @@ Item {
       if (entry.id === "focusedWindow")
         continue
 
-      if (groupCpuMemory && entry.id === "memUsage")
+      if (root.groupCpuMemory && entry.id === "memUsage")
         continue
 
       var comp = root.registryFor(entry.id)
@@ -108,13 +108,14 @@ Item {
       var initProps = {
         "screen": root.screen,
         "parentScreen": root.screen,
-        "barWindow": root.barWindow
+        "barWindow": root.barWindow,
+        "sectionTint": Theme.withAlpha(accent, 0.14)
       }
 
-      if (groupCpuMemory && entry.id === "cpuUsage")
+      if (root.groupCpuMemory && entry.id === "cpuUsage")
         initProps["groupedMemory"] = true
 
-      var obj = comp.createObject(hostRow, initProps)
+      var obj = comp.createObject(widgetRow, initProps)
       if (obj) {
         root._created.push(obj)
       } else {
@@ -128,9 +129,9 @@ Item {
       root._created[i].destroy()
 
     root._created = []
-    root.fillRow(SettingsData.barLeftWidgets, leftRow)
-    root.fillRow(SettingsData.barCenterWidgets, centerRow)
-    root.fillRow(SettingsData.barRightWidgets, rightRow)
+    root.fillWidgets(SettingsData.barLeftWidgets, Theme.secondary)
+    root.fillWidgets(SettingsData.barCenterWidgets, Theme.primary)
+    root.fillWidgets(SettingsData.barRightWidgets, Theme.tertiary)
   }
 
   Component.onCompleted: root.rebuild()
@@ -142,83 +143,27 @@ Item {
     }
   }
 
-  // LEFT LANE — launcher, workspaces and contextual widgets.
-  Rectangle {
-    id: leftSurface
-    x: leftRow.x - 7
-    anchors.verticalCenter: parent.verticalCenter
-    width: leftRow.width + 14
-    height: Math.min(root.height - 4, Theme.widgetThickness + 6)
-    radius: height / 2
-    visible: leftRow.children.length > 0
-    color: Theme.withAlpha(Theme.surfaceContainer, root.backgroundEnabled ? 0.90 : 0.74)
-    border.width: 1
-    border.color: Theme.withAlpha(Theme.primary, root.backgroundEnabled ? 0.25 : 0.16)
-    Behavior on color { ColorAnimation { duration: Theme.mediumDuration } }
-  }
-
-  // CENTER LANE — one tonal step above the side lanes as the visual anchor.
-  Rectangle {
-    id: centerSurface
-    x: centerRow.x - 8
-    anchors.verticalCenter: parent.verticalCenter
-    width: centerRow.width + 16
-    height: Math.min(root.height - 4, Theme.widgetThickness + 6)
-    radius: height / 2
-    visible: centerRow.visible && centerRow.children.length > 0
-    color: Theme.withAlpha(Theme.surfaceContainerHigh, root.backgroundEnabled ? 0.94 : 0.80)
-    border.width: 1
-    border.color: Theme.withAlpha(Theme.primary, root.backgroundEnabled ? 0.42 : 0.28)
-    Behavior on color { ColorAnimation { duration: Theme.mediumDuration } }
-  }
-
-  // RIGHT LANE — system status and controls.
-  Rectangle {
-    id: rightSurface
-    x: rightRow.x - 7
-    anchors.verticalCenter: parent.verticalCenter
-    width: rightRow.width + 14
-    height: Math.min(root.height - 4, Theme.widgetThickness + 6)
-    radius: height / 2
-    visible: rightRow.children.length > 0
-    color: Theme.withAlpha(Theme.surfaceContainer, root.backgroundEnabled ? 0.90 : 0.74)
-    border.width: 1
-    border.color: Theme.withAlpha(Theme.primary, root.backgroundEnabled ? 0.25 : 0.16)
-    Behavior on color { ColorAnimation { duration: Theme.mediumDuration } }
-  }
-
-  Row {
-    id: leftRow
+  // No full-width background: only BasePill widgets render visible surfaces.
+  Flickable {
+    id: widgetViewport
     x: root.innerPadding
-    width: implicitWidth
-    height: implicitHeight
+    width: Math.max(0, root.width - root.innerPadding * 2)
+    height: Math.min(Theme.barHeight, root.height)
     anchors.verticalCenter: parent.verticalCenter
-    spacing: root.spacing
-  }
+    contentWidth: widgetRow.implicitWidth
+    contentHeight: height
+    flickableDirection: Flickable.HorizontalFlick
+    boundsBehavior: Flickable.StopAtBounds
+    interactive: contentWidth > width
+    clip: true
 
-  Row {
-    id: centerRow
-    width: implicitWidth
-    height: implicitHeight
-    x: Math.max(
-      leftRow.x + leftRow.width + root.laneGap,
-      Math.min(
-        (root.width - width) / 2,
-        rightRow.x - root.laneGap - width
-      )
-    )
-    anchors.verticalCenter: parent.verticalCenter
-    spacing: root.spacing
-    visible: x + width <= rightRow.x - root.laneGap
-  }
-
-  Row {
-    id: rightRow
-    anchors.right: parent.right
-    anchors.rightMargin: root.innerPadding
-    anchors.verticalCenter: parent.verticalCenter
-    width: implicitWidth
-    height: implicitHeight
-    spacing: root.spacing
+    Row {
+      id: widgetRow
+      x: 0
+      height: implicitHeight
+      width: implicitWidth
+      anchors.verticalCenter: parent.verticalCenter
+      spacing: root.spacing
+    }
   }
 }

@@ -13,8 +13,6 @@ import qs.Services
 Item {
   id: root
 
-  readonly property int barTransparency: typeof SettingsData !== "undefined" ? (SettingsData.barTransparency || 0) : 0
-
   Connections {
     target: Hyprland
     function onRawEvent(event) {
@@ -121,7 +119,6 @@ Item {
         }
       }
     }
-    readonly property bool backgroundEnabled: root.barTransparency !== 0
     readonly property var hyprlandMonitor: Hyprland.monitorFor(barWindow.screen)
     readonly property var specialWorkspace: barWindow.hyprlandMonitor?.lastIpcObject?.specialWorkspace
     readonly property var specialWorkspaceState: {
@@ -173,14 +170,10 @@ Item {
 
     MouseArea {
       anchors.fill: parent
-      acceptedButtons: Qt.LeftButton | Qt.RightButton
+      acceptedButtons: Qt.RightButton
       onClicked: function(mouse) {
-        if (mouse.button === Qt.RightButton) {
-          barWindow.contextMenuX = mouse.x
-          barContextMenu.visible = true
-        } else {
-          SettingsData.set("barTransparency", barWindow.backgroundEnabled ? 0 : 1)
-        }
+        barWindow.contextMenuX = mouse.x
+        barContextMenu.visible = true
       }
     }
 
@@ -214,7 +207,6 @@ Item {
 
           Repeater {
             model: [
-              { label: "Bar background", enabled: barWindow.backgroundEnabled, setting: "background" },
               { label: "Blur behind overlays", enabled: SettingsData.barBlurEnabled, setting: "blur" }
             ]
 
@@ -256,12 +248,7 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                  if (modelData.setting === "background")
-                    SettingsData.set("barTransparency", barWindow.backgroundEnabled ? 0 : 1)
-                  else
-                    SettingsData.set("barBlurEnabled", !SettingsData.barBlurEnabled)
-                }
+                onClicked: SettingsData.set("barBlurEnabled", !SettingsData.barBlurEnabled)
               }
             }
           }
@@ -378,11 +365,12 @@ Item {
     }
 
     BarBody {
+      id: barBody
       anchors.fill: parent
       anchors.topMargin: Theme.spaceXXS
       anchors.bottomMargin: Theme.spaceXXS
-      anchors.leftMargin: 8
-      anchors.rightMargin: 8
+      anchors.leftMargin: Theme.spaceXS
+      anchors.rightMargin: Theme.spaceXS
       screen: barWindow.screen
       barWindow: barWindow
     }

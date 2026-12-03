@@ -24,60 +24,70 @@ PanelWindow {
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
   Item {
-    width: 264
-    height: 124
-    x: 28
-    y: 72
+    width: Math.min(352, parent.width - Theme.spaceXL * 2)
+    height: Theme.iconSizeLarge + Theme.spaceXL * 2 + Theme.spaceS
+    x: Math.max(Theme.spaceL, parent.width - width - Theme.spaceL)
+    y: Math.max(Theme.barHeight + Theme.spaceL,
+      parent.height - height - Theme.barHeight - Theme.spaceXL)
 
-    // Material 3 filled card on surfaceContainer.
     Rectangle {
       anchors.fill: parent
-      radius: Theme.popupRadius
+      radius: Theme.pillRadius
       color: Theme.popupSurfaceColor
-      border.width: Theme.pixelUiEnabled ? 1 : 0
-      border.color: Theme.withAlpha(Theme.primary, 0.42)
+      border.width: 1
+      border.color: Theme.paperEdgeColor
     }
 
-    Column {
+    Row {
       anchors.fill: parent
-      anchors.margins: Theme.spaceL
-      spacing: Theme.spaceXS
-
-      Row {
-        width: parent.width
-        height: 12
-        spacing: Theme.spaceXS
-
-        PixelAccent {
-          visible: Theme.pixelUiEnabled
-          compact: true
-          active: true
-          anchors.verticalCenter: parent.verticalCenter
-        }
-
-        Text {
-          anchors.verticalCenter: parent.verticalCenter
-          text: qsTr("NEXUS / TIME")
-          color: Theme.primary
-          font.family: Theme.monoFontFamily
-          font.pixelSize: Theme.fontSizeSmall - 2
-          font.weight: Font.DemiBold
-        }
-      }
+      anchors.margins: Theme.spaceM
+      spacing: Theme.spaceM
 
       Text {
+        id: clockTime
+        anchors.verticalCenter: parent.verticalCenter
         text: ClockService.timeString
         color: Theme.primary
         font.family: Theme.monoFontFamily
-        font.pixelSize: 48
+        font.pixelSize: Theme.fontSizeMedium * 3
         font.weight: Font.Medium
       }
 
-      Text {
-        text: ClockService.weekdayString + "  ·  " + ClockService.dateString
-        color: Theme.surfaceVariantText
-        font.family: Theme.monoFontFamily
-        font.pixelSize: 14
+      Column {
+        width: parent.width - clockTime.implicitWidth - parent.spacing
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Theme.spaceXS
+
+        Row {
+          width: parent.width
+          height: Theme.fontSizeSmall
+          spacing: Theme.spaceXS
+
+          PixelAccent {
+            visible: Theme.pixelUiEnabled
+            compact: true
+            active: true
+            anchors.verticalCenter: parent.verticalCenter
+          }
+
+          Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("NEXUS / TIME")
+            color: Theme.primary
+            font.family: Theme.monoFontFamily
+            font.pixelSize: Theme.fontSizeSmall - 3
+            font.weight: Font.DemiBold
+          }
+        }
+
+        Text {
+          width: parent.width
+          text: ClockService.weekdayString + "  ·  " + ClockService.dateString
+          color: Theme.surfaceVariantText
+          font.family: Theme.fontFamily
+          font.pixelSize: Theme.fontSizeSmall
+          elide: Text.ElideRight
+        }
       }
     }
   }

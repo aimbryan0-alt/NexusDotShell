@@ -127,7 +127,7 @@ BasePill {
     surfaceFormat.opaque: false
     implicitWidth: Math.min(360, root.parentScreen
       ? root.parentScreen.width - Theme.spaceL * 2 : 360)
-    implicitHeight: profileContent.implicitHeight + Theme.spaceL * 2
+    implicitHeight: profileContent.implicitHeight + Theme.spaceM * 2
 
     onVisibleChanged: {
       if (!visible)
@@ -148,122 +148,133 @@ BasePill {
       Column {
         id: profileContent
         anchors.fill: parent
-        anchors.margins: Theme.spaceL
-        spacing: Theme.spaceS
-
-        Row {
-          width: parent.width
-          height: 58
-          spacing: Theme.spaceS
-
-          Rectangle {
-            width: 50
-            height: 50
-            anchors.verticalCenter: parent.verticalCenter
-            radius: Theme.pillRadius
-            color: Theme.primaryContainer
-            border.width: 1
-            border.color: Theme.withAlpha(Theme.primary, 0.42)
-
-            Text {
-              anchors.centerIn: parent
-              text: root.userInitial
-              color: Theme.onPrimaryContainer
-              font.family: Theme.fontFamily
-              font.pixelSize: Theme.fontSizeMedium * 1.5
-              font.weight: Font.Bold
-            }
-          }
-
-          Column {
-            width: parent.width - 50 - closeButton.width - parent.spacing * 2
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.spaceXXS
-
-            Text {
-              width: parent.width
-              text: root.username
-              color: Theme.surfaceText
-              font.family: Theme.fontFamily
-              font.pixelSize: Theme.fontSizeMedium + 2
-              font.weight: Font.DemiBold
-              elide: Text.ElideRight
-            }
-
-            Text {
-              width: parent.width
-              text: ClockService.weekdayString + " · " + ClockService.dateString
-              color: Theme.surfaceVariantText
-              font.family: Theme.fontFamily
-              font.pixelSize: Theme.fontSizeSmall
-              elide: Text.ElideRight
-            }
-          }
-
-          Rectangle {
-            id: closeButton
-            width: 32
-            height: 32
-            anchors.verticalCenter: parent.verticalCenter
-            radius: Theme.pillRadius
-            color: closeMouse.containsMouse
-              ? Theme.withAlpha(Theme.error, Theme.stateHoverOpacity)
-              : "transparent"
-
-            DmsIcon {
-              anchors.centerIn: parent
-              name: "close"
-              size: Theme.iconSizeSmall
-              color: closeMouse.containsMouse ? Theme.error : Theme.widgetInactiveIconColor
-            }
-
-            MouseArea {
-              id: closeMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.panelOpen = false
-            }
-          }
-        }
+        anchors.margins: Theme.spaceM
+        spacing: Theme.spaceXS
 
         Rectangle {
           width: parent.width
-          height: 48
-          radius: Theme.cornerRadius
-          color: Theme.withAlpha(Theme.primaryContainer, 0.36)
+          height: 68
+          radius: Theme.pillRadius
+          color: Theme.withAlpha(Theme.surfaceContainerHighest, 0.78)
+          border.width: 1
+          border.color: Theme.withAlpha(Theme.primary, 0.48)
+
+          Rectangle {
+            x: Theme.spaceXS
+            y: Theme.spaceS
+            width: Theme.spaceXXS + 1
+            height: parent.height - Theme.spaceS * 2
+            radius: Theme.pillRadius
+            color: Theme.primary
+          }
 
           Row {
             anchors.fill: parent
-            anchors.leftMargin: Theme.spaceM
-            anchors.rightMargin: Theme.spaceM
-            spacing: Theme.spaceS
+            anchors.leftMargin: Theme.spaceS + Theme.spaceXS
+            anchors.rightMargin: Theme.spaceS
+            spacing: Theme.spaceXS
 
-            DmsIcon {
+            Rectangle {
+              width: 42
+              height: 42
               anchors.verticalCenter: parent.verticalCenter
-              name: "schedule"
-              size: 20
-              color: Theme.primary
+              radius: Theme.pillRadius
+              color: Theme.primaryContainer
+              border.width: 1
+              border.color: Theme.withAlpha(Theme.primary, 0.42)
+
+              Text {
+                anchors.centerIn: parent
+                text: root.userInitial
+                color: Theme.onPrimaryContainer
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeMedium * 1.5
+                font.weight: Font.Bold
+              }
             }
 
-            Text {
+            Column {
+              width: parent.width - 42 - timeBadge.width - closeButton.width
+                - parent.spacing * 3
               anchors.verticalCenter: parent.verticalCenter
-              text: ClockService.timeString
-              color: Theme.surfaceText
-              font.family: Theme.monoFontFamily
-              font.pixelSize: Theme.fontSizeMedium + 2
-              font.weight: Font.DemiBold
+              spacing: Theme.spaceXXS
+
+              Text {
+                width: parent.width
+                text: root.username
+                color: Theme.surfaceText
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeMedium + 2
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+              }
+
+              Text {
+                width: parent.width
+                text: ClockService.weekdayString + " · " + ClockService.dateString
+                color: Theme.surfaceVariantText
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeSmall
+                elide: Text.ElideRight
+              }
             }
 
-            Item { width: Math.max(0, parent.width - 160); height: 1 }
-
-            Text {
+            Rectangle {
+              id: timeBadge
+              width: 78
+              height: 40
               anchors.verticalCenter: parent.verticalCenter
-              text: qsTr("LOCAL")
-              color: Theme.primary
-              font.family: Theme.fontFamily
-              font.pixelSize: Theme.fontSizeSmall - 2
-              font.weight: Font.DemiBold
+              radius: Theme.pillRadius
+              color: Theme.withAlpha(Theme.primary, 0.16)
+              border.width: 1
+              border.color: Theme.withAlpha(Theme.primary, 0.36)
+
+              Row {
+                anchors.centerIn: parent
+                spacing: Theme.spaceXXS
+
+                DmsIcon {
+                  anchors.verticalCenter: parent.verticalCenter
+                  name: "schedule"
+                  size: Theme.iconSizeSmall
+                  color: Theme.primary
+                }
+
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: ClockService.timeString
+                  color: Theme.surfaceText
+                  font.family: Theme.monoFontFamily
+                  font.pixelSize: Theme.fontSizeSmall
+                  font.weight: Font.DemiBold
+                }
+              }
+            }
+
+            Rectangle {
+              id: closeButton
+              width: 28
+              height: 28
+              anchors.verticalCenter: parent.verticalCenter
+              radius: Theme.pillRadius
+              color: closeMouse.containsMouse
+                ? Theme.withAlpha(Theme.error, Theme.stateHoverOpacity)
+                : "transparent"
+
+              DmsIcon {
+                anchors.centerIn: parent
+                name: "close"
+                size: Theme.iconSizeSmall
+                color: closeMouse.containsMouse ? Theme.error : Theme.widgetInactiveIconColor
+              }
+
+              MouseArea {
+                id: closeMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.panelOpen = false
+              }
             }
           }
         }
@@ -294,49 +305,50 @@ BasePill {
             delegate: Rectangle {
               required property var modelData
               width: (parent.width - parent.columnSpacing) / 2
-              height: 62
-              radius: Theme.cornerRadius
+              height: 52
+              radius: Theme.pillRadius
               color: modelData.active
-                ? Theme.withAlpha(Theme.primaryContainer, 0.76)
-                : Theme.withAlpha(Theme.surfaceContainerHigh, 0.72)
+                ? Theme.withAlpha(Theme.primaryContainer, 0.94)
+                : Theme.withAlpha(Theme.surfaceContainerHigh, 0.62)
               border.width: 1
               border.color: modelData.active
-                ? Theme.withAlpha(Theme.primary, 0.4)
+                ? Theme.withAlpha(Theme.primary, 0.58)
                 : Theme.withAlpha(Theme.outlineVariant, 0.4)
+
               opacity: modelData.available ? 1 : 0.5
 
               Row {
                 anchors.fill: parent
-                anchors.leftMargin: Theme.spaceS
-                anchors.rightMargin: Theme.spaceS
+                anchors.leftMargin: Theme.spaceM
+                anchors.rightMargin: Theme.spaceM
                 spacing: Theme.spaceS
 
                 Rectangle {
-                  width: 34
-                  height: 34
+                  width: 30
+                  height: 30
                   anchors.verticalCenter: parent.verticalCenter
-                  radius: Theme.hoverRadius
+                  radius: Theme.pillRadius
                   color: modelData.active
-                    ? Theme.withAlpha(Theme.primary, 0.18)
-                    : Theme.withAlpha(Theme.surfaceText, 0.05)
+                    ? Theme.withAlpha(Theme.primary, 0.16)
+                    : Theme.withAlpha(Theme.surfaceText, 0.06)
 
                   DmsIcon {
                     anchors.centerIn: parent
                     name: modelData.icon
                     size: Theme.iconSizeSmall
-                    color: modelData.active ? Theme.primary : Theme.surfaceVariantText
+                    color: modelData.active ? Theme.onPrimaryContainer : Theme.surfaceVariantText
                   }
                 }
 
                 Column {
-                  width: parent.width - 46
+                  width: parent.width - 38
                   anchors.verticalCenter: parent.verticalCenter
                   spacing: Theme.spaceXXS
 
                   Text {
                     width: parent.width
                     text: modelData.label
-                    color: Theme.surfaceText
+                    color: modelData.active ? Theme.onPrimaryContainer : Theme.surfaceText
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: Font.Medium
@@ -347,7 +359,7 @@ BasePill {
                     width: parent.width
                     text: !modelData.available ? qsTr("Indisponível")
                       : modelData.active ? qsTr("Ativo") : qsTr("Desativado")
-                    color: modelData.active ? Theme.primary : Theme.surfaceVariantText
+                    color: modelData.active ? Theme.onPrimaryContainer : Theme.surfaceVariantText
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall - 2
                   }
@@ -385,7 +397,7 @@ BasePill {
 
         Row {
           width: parent.width
-          height: 38
+          height: 40
           spacing: Theme.spaceXS
 
           ProfileShortcut {
@@ -421,10 +433,10 @@ BasePill {
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.hoverRadius
+      radius: Theme.pillRadius
       color: shortcutMouse.containsMouse
         ? Theme.withAlpha(Theme.primary, Theme.stateHoverOpacity)
-        : Theme.withAlpha(Theme.surfaceContainerHigh, 0.48)
+        : Theme.withAlpha(Theme.surfaceContainerHigh, 0.68)
 
       Row {
         anchors.centerIn: parent

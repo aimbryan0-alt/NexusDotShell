@@ -70,7 +70,20 @@ Singleton {
     StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/hypr"
   readonly property string source: root.sourceForTarget("global", null)
   readonly property string type: root.typeForTarget("global", null)
-  readonly property var directories: SettingsData.wallpaperDirectories
+  readonly property string builtinWallpaperDirectory:
+    Quickshell.shellDir + "/assets/wallpapers"
+  readonly property var directories: {
+    const builtinPath = root.pathFromUrl(root.builtinWallpaperDirectory)
+      .trim().replace(/\/+$/, "")
+    const customDirectories = (SettingsData.wallpaperDirectories || []).filter(path =>
+      root.pathFromUrl(path).trim().replace(/\/+$/, "") !== builtinPath
+    )
+    return [root.builtinWallpaperDirectory].concat(customDirectories)
+  }
+  function isBuiltinDirectory(path) {
+    return root.pathFromUrl(path).trim().replace(/\/+$/, "")
+      === root.pathFromUrl(root.builtinWallpaperDirectory).trim().replace(/\/+$/, "")
+  }
   function refreshDirectoryGroups() {
     const paths = root.directories
       .map(path => root.pathFromUrl(path).trim().replace(/\/+$/, ""))
@@ -1514,7 +1527,7 @@ Singleton {
   }
 
   function scanDirectories() {
-    const paths = SettingsData.wallpaperDirectories
+    const paths = root.directories
       .map(path => root.pathFromUrl(path).trim())
       .filter(path => path.length > 0)
     if (scanProcess.running) {

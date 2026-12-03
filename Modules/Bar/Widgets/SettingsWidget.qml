@@ -259,8 +259,7 @@ BasePill {
 
   content: Component {
     Row {
-      spacing: 3
-
+      spacing: Theme.spaceXS
       DmsIcon {
         name: root.wifiDevice && root.wifiDevice.connected ? "wifi" : "wifi_off"
         size: root.iconSize(-6)
@@ -301,7 +300,7 @@ BasePill {
       return
     }
     const point = root.mapToItem(root.barWindow.contentItem, 0, root.height)
-    const width = Math.min(440, root.parentScreen ? root.parentScreen.width - 24 : 440)
+    const width = Math.min(480, root.parentScreen ? root.parentScreen.width - 24 : 480)
     root.popupX = Math.round(Math.max(8, Math.min(
       (root.parentScreen ? root.parentScreen.width : root.barWindow.width) - width - 8,
       point.x + root.width / 2 - width / 2
@@ -330,9 +329,9 @@ BasePill {
     grabFocus: true
     color: "transparent"
     surfaceFormat.opaque: false
-    implicitWidth: Math.min(440, root.parentScreen ? root.parentScreen.width - 24 : 440)
+    implicitWidth: Math.min(480, root.parentScreen ? root.parentScreen.width - 24 : 480)
     implicitHeight: Math.min(
-      settingsColumn.implicitHeight + 28,
+      settingsColumn.implicitHeight + Theme.spaceL * 2,
       Math.max(240, root.parentScreen ? root.parentScreen.height - root.popupY - 16 : 700)
     )
 
@@ -362,6 +361,9 @@ BasePill {
       color: Theme.popupSurfaceColor
       border.width: 1
       border.color: Theme.popupBorderColor
+      focus: true
+      Keys.priority: Keys.BeforeItem
+      Keys.onEscapePressed: root.panelOpen = false
 
       Rectangle {
         anchors.fill: parent
@@ -394,7 +396,7 @@ BasePill {
 
       Flickable {
         anchors.fill: parent
-        anchors.margins: 14
+        anchors.margins: Theme.spaceL
         contentHeight: settingsColumn.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -402,60 +404,80 @@ BasePill {
       Column {
         id: settingsColumn
         width: parent.width
-        spacing: 10
+        spacing: Theme.spaceM
 
         Item {
           width: parent.width
-          height: 48
+          height: 68
+
+          Rectangle {
+            anchors.fill: parent
+            radius: Theme.tileRadius
+            color: Theme.withAlpha(Theme.surfaceContainerLow, 0.86)
+            border.width: 1
+            border.color: Theme.withAlpha(Theme.primary, 0.28)
+          }
 
           Rectangle {
             anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 3
+            radius: Theme.pillRadius
+            color: Theme.primary
+          }
+
+          Rectangle {
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.spaceS
             anchors.verticalCenter: parent.verticalCenter
-            width: 34
-            height: 34
-            radius: 10
-            color: Theme.withAlpha(Theme.primary, 0.13)
+            width: 42
+            height: 42
+            radius: Theme.cornerRadius
+            color: Theme.withAlpha(Theme.primary, 0.18)
             border.width: 1
-            border.color: Theme.withAlpha(Theme.primary, 0.42)
+            border.color: Theme.withAlpha(Theme.primary, 0.56)
 
             DmsIcon {
               anchors.centerIn: parent
               name: "tune"
-              size: 19
+              size: 22
               color: Theme.primary
             }
           }
 
           Column {
             anchors.left: parent.left
-            anchors.leftMargin: 43
+            anchors.leftMargin: 60
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, parent.width - 108)
-            spacing: 2
+            width: Math.max(0, parent.width - 126)
+            spacing: Theme.spaceXXS
 
             Text {
               width: parent.width
               text: "Central de controle"
               elide: Text.ElideRight
-              color: Theme.primary
+              color: Theme.surfaceText
               font.family: Theme.fontFamily
-              font.pixelSize: Theme.fontSizeMedium
-              font.weight: Font.DemiBold
+              font.pixelSize: Theme.fontSizeMedium + 2
+              font.weight: Font.Bold
             }
 
             Text {
-              text: qsTr("Atalhos rápidos · estado do sistema")
-              color: Theme.widgetInactiveIconColor
+              text: qsTr("NEXUS  /  ATALHOS RÁPIDOS · ESTADO DO SISTEMA")
+              color: Theme.primary
               font.family: Theme.fontFamily
-              font.pixelSize: Theme.fontSizeSmall - 2
+              font.pixelSize: Theme.fontSizeSmall - 3
+              font.weight: Font.DemiBold
             }
           }
 
           Rectangle {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            width: 48
-            height: 19
+            anchors.bottomMargin: Theme.spaceS
+            width: 54
+            height: 22
             radius: Theme.pillRadius
             color: Theme.withAlpha(Theme.secondary, 0.12)
             border.width: 1
@@ -463,11 +485,11 @@ BasePill {
 
             Row {
               anchors.centerIn: parent
-              spacing: 4
+              spacing: Theme.spaceXXS
               Rectangle {
-                width: 5
-                height: 5
-                radius: 3
+                width: 6
+                height: 6
+                radius: Theme.pillRadius
                 color: Theme.secondary
                 anchors.verticalCenter: parent.verticalCenter
               }
@@ -491,7 +513,7 @@ BasePill {
             font.pixelSize: Theme.fontSizeSmall - 1
             MouseArea {
               anchors.fill: parent
-              anchors.margins: -8
+              anchors.margins: 0
               cursorShape: Qt.PointingHandCursor
               onClicked: root.panelOpen = false
             }
@@ -500,8 +522,8 @@ BasePill {
 
         Row {
           width: parent.width
-          height: 68
-          spacing: 6
+          height: 76
+          spacing: Theme.spaceS
 
           QuickSettingsTile {
             width: (parent.width - parent.spacing * 2) / 3
@@ -536,20 +558,20 @@ BasePill {
 
         Column {
           width: parent.width
-          spacing: 6
+          spacing: Theme.spaceS
 
-          Row {
+          Item {
             width: parent.width
-            height: 14
+            height: 24
 
             Text {
               anchors.left: parent.left
               anchors.verticalCenter: parent.verticalCenter
               text: qsTr("Visão do sistema")
-              color: Theme.widgetInactiveIconColor
+              color: Theme.surfaceText
               font.family: Theme.fontFamily
-              font.pixelSize: Theme.fontSizeSmall
-              font.weight: Font.DemiBold
+              font.pixelSize: Theme.fontSizeMedium
+              font.weight: Font.Bold
             }
 
             Text {
@@ -564,8 +586,7 @@ BasePill {
 
           Row {
             width: parent.width
-            spacing: 6
-
+            spacing: Theme.spaceS
             Repeater {
               model: [
                 {
@@ -612,19 +633,19 @@ BasePill {
               delegate: Rectangle {
                 required property var modelData
                 width: (parent.width - parent.spacing * 3) / 4
-                height: 62
-                radius: Theme.cornerRadius
-                color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.72)
+                height: 70
+                radius: Theme.tileRadius
+                color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.82)
                 border.width: 1
-                border.color: Theme.withAlpha(modelData.tint, 0.24)
+                border.color: Theme.withAlpha(modelData.tint, 0.42)
 
                 Rectangle {
                   anchors.left: parent.left
                   anchors.leftMargin: 1
                   anchors.top: parent.top
-                  anchors.topMargin: 9
+                  anchors.topMargin: Theme.spaceS
                   anchors.bottom: parent.bottom
-                  anchors.bottomMargin: 9
+                  anchors.bottomMargin: Theme.spaceS
                   width: 2
                   radius: 1
                   color: modelData.tint
@@ -633,13 +654,11 @@ BasePill {
 
                 Column {
                   anchors.fill: parent
-                  anchors.margins: 7
-                  spacing: 3
-
+                  anchors.margins: Theme.spaceS
+                  spacing: Theme.spaceXS
                   RowLayout {
                     width: parent.width
-                    spacing: 6
-
+                    spacing: Theme.spaceS
                     DmsIcon {
                       Layout.alignment: Qt.AlignVCenter
                       name: modelData.icon
@@ -670,9 +689,9 @@ BasePill {
 
                   Rectangle {
                     width: parent.width
-                    height: 3
-                    radius: 2
-                    color: Theme.withAlpha(Theme.outline, 0.28)
+                    height: 4
+                    radius: Theme.pillRadius
+                    color: Theme.withAlpha(Theme.outline, 0.36)
 
                     Rectangle {
                       width: parent.width * Math.max(0, Math.min(100, Number(modelData.level) || 0)) / 100
@@ -696,18 +715,18 @@ BasePill {
           }
         }
 
-        Row {
+        Item {
           width: parent.width
-          height: 18
+          height: 26
 
           Text {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: qsTr("Conexões e áudio")
-            color: Theme.widgetInactiveIconColor
+            color: Theme.surfaceText
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall
-            font.weight: Font.DemiBold
+            font.pixelSize: Theme.fontSizeMedium
+            font.weight: Font.Bold
           }
 
           Text {
@@ -722,8 +741,8 @@ BasePill {
 
         Row {
           width: parent.width
-          height: 76
-          spacing: 8
+          height: 84
+          spacing: Theme.spaceS
 
           QuickSettingsTile {
             width: (parent.width - parent.spacing * 2) / 3
@@ -768,16 +787,18 @@ BasePill {
 
         Rectangle {
           width: parent.width
-          height: wifiSection.implicitHeight + 18
+          height: wifiSection.implicitHeight + Theme.spaceS * 2
           radius: Theme.cornerRadius
-          color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.45)
+          color: Theme.withAlpha(Theme.surfaceContainerLow, 0.86)
+          border.width: 1
+          border.color: Theme.withAlpha(Theme.outlineVariant, 0.34)
           visible: root.activeQuickSection === "wifi" && root.hasNetworkDevice
 
           Column {
             id: wifiSection
             anchors.fill: parent
-            anchors.margins: 9
-            spacing: 4
+            anchors.margins: Theme.spaceS
+            spacing: Theme.spaceXS
 
             QuickSettingsTile {
               visible: !!root.wifiDevice
@@ -792,7 +813,7 @@ BasePill {
 
             Column {
               width: parent.width
-              spacing: 3
+              spacing: Theme.spaceXS
               visible: root.hasActiveNetworkDevice
 
               Text {
@@ -824,8 +845,7 @@ BasePill {
                   delegate: RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    spacing: 4
-
+                    spacing: Theme.spaceXS
                     Text {
                       text: modelData[0]
                       color: Theme.widgetInactiveIconColor
@@ -911,9 +931,9 @@ BasePill {
               id: wifiNetworkList
               visible: !!root.wifiDevice && Networking.wifiEnabled && root.networks.length > 0
               width: wifiSection.width
-              height: Math.min(contentHeight, 34 * 5 + 4 * 4)
+              height: Math.min(contentHeight, 40 * 5 + Theme.spaceXS * 4)
               model: root.networks
-              spacing: 4
+              spacing: Theme.spaceXS
               clip: true
               interactive: contentHeight > height
               boundsBehavior: Flickable.StopAtBounds
@@ -940,21 +960,20 @@ BasePill {
                   anchors.fill: parent
                   radius: Theme.hoverRadius
                   color: modelData.connected
-                    ? Theme.withAlpha(Theme.primary, 0.10)
-                    : Theme.withAlpha(Theme.surfaceContainerHighest, 0.28)
-                  border.width: 1
+                    ? Theme.withAlpha(Theme.primary, 0.2)
+                    : Theme.withAlpha(Theme.surfaceContainerHighest, 0.48)
+                  border.width: modelData.connected ? 2 : 1
                   border.color: modelData.connected
-                    ? Theme.withAlpha(Theme.primary, 0.32)
-                    : Theme.withAlpha(Theme.outlineVariant, 0.22)
+                    ? Theme.withAlpha(Theme.primary, 0.78)
+                    : Theme.withAlpha(Theme.outlineVariant, 0.38)
                 }
 
                 Row {
                   id: networkRow
                   y: 0
                   width: parent.width
-                  height: 34
-                  spacing: 7
-
+                  height: 40
+                  spacing: Theme.spaceS
                   DmsIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: modelData.connected ? "wifi" : (modelData.known ? "wifi" : "wifi_lock")
@@ -997,8 +1016,7 @@ BasePill {
                   visible: Networking.wifiEnabled && root.pendingNetwork === modelData
                   width: parent.width
                   height: 32
-                  spacing: 6
-
+                  spacing: Theme.spaceS
                   TextField {
                     id: wifiPassword
                     width: parent.width - connectButton.width - 6
@@ -1070,16 +1088,18 @@ BasePill {
 
         Rectangle {
           width: parent.width
-          height: bluetoothSection.implicitHeight + 18
+          height: bluetoothSection.implicitHeight + Theme.spaceS * 2
           radius: Theme.cornerRadius
-          color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.45)
+          color: Theme.withAlpha(Theme.surfaceContainerLow, 0.86)
+          border.width: 1
+          border.color: Theme.withAlpha(Theme.outlineVariant, 0.34)
           visible: root.activeQuickSection === "bluetooth" && !!root.adapter
 
           Column {
             id: bluetoothSection
             anchors.fill: parent
-            anchors.margins: 9
-            spacing: 4
+            anchors.margins: Theme.spaceS
+            spacing: Theme.spaceXS
 
             QuickSettingsTile {
               width: parent.width
@@ -1181,8 +1201,7 @@ BasePill {
             Column {
               visible: !!root.connectedBluetoothDevice
               width: parent.width
-              spacing: 4
-
+              spacing: Theme.spaceXS
               Text {
                 width: parent.width
                 text: "Connected device"
@@ -1203,8 +1222,7 @@ BasePill {
                   delegate: RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    spacing: 4
-
+                    spacing: Theme.spaceXS
                     Text {
                       text: modelData[0]
                       color: Theme.widgetInactiveIconColor
@@ -1248,8 +1266,7 @@ BasePill {
 
               Row {
                 width: parent.width
-                spacing: 5
-
+                spacing: Theme.spaceS
                 Repeater {
                   model: [
                     { label: root.connectedBluetoothDevice && root.connectedBluetoothDevice.trusted ? "Trusted" : "Trust", action: "trust" },
@@ -1314,12 +1331,11 @@ BasePill {
               Column {
                 id: pairingRequestContent
                 anchors { left: parent.left; right: parent.right; top: parent.top }
-                anchors.margins: 6
-                spacing: 4
-
+                anchors.margins: Theme.spaceS
+                spacing: Theme.spaceXS
                 Row {
                   width: parent.width
-                  spacing: 7
+                  spacing: Theme.spaceS
                   DmsIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: BluetoothService.requestState === "failed" ? "error" : "bluetooth_searching"
@@ -1342,8 +1358,7 @@ BasePill {
 
                 Row {
                   width: parent.width
-                  spacing: 4
-
+                  spacing: Theme.spaceXS
                   Rectangle {
                     visible: BluetoothService.requestState === "pin"
                     width: pinInput.width + 12
@@ -1420,9 +1435,9 @@ BasePill {
               id: btDeviceList
               visible: root.adapter && root.adapter.enabled && root.bluetoothDevices.length > 0
               width: bluetoothSection.width
-              height: Math.min(contentHeight, 34 * 5 + 4 * 4)
+              height: Math.min(contentHeight, 40 * 5 + Theme.spaceXS * 4)
               model: root.bluetoothDevices
-              spacing: 4
+              spacing: Theme.spaceXS
               clip: true
               interactive: contentHeight > height
               boundsBehavior: Flickable.StopAtBounds
@@ -1432,23 +1447,23 @@ BasePill {
               delegate: Item {
                 required property var modelData
                 width: btDeviceList.width
-                height: 34
+                height: 40
 
                 Rectangle {
                   anchors.fill: parent
                   radius: Theme.hoverRadius
                   color: modelData.connected
-                    ? Theme.withAlpha(Theme.primary, 0.10)
-                    : Theme.withAlpha(Theme.surfaceContainerHighest, 0.28)
-                  border.width: 1
+                    ? Theme.withAlpha(Theme.primary, 0.2)
+                    : Theme.withAlpha(Theme.surfaceContainerHighest, 0.48)
+                  border.width: modelData.connected ? 2 : 1
                   border.color: modelData.connected
-                    ? Theme.withAlpha(Theme.primary, 0.32)
-                    : Theme.withAlpha(Theme.outlineVariant, 0.22)
+                    ? Theme.withAlpha(Theme.primary, 0.78)
+                    : Theme.withAlpha(Theme.outlineVariant, 0.38)
                 }
 
                 Row {
                   anchors.fill: parent
-                  spacing: 7
+                  spacing: Theme.spaceS
                   DmsIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: modelData.connected ? "bluetooth_connected" : "bluetooth"
@@ -1501,7 +1516,7 @@ BasePill {
                     visible: modelData.paired && !modelData.pairing
                     DmsIcon {
                       anchors.fill: parent
-                      anchors.margins: 2
+                      anchors.margins: Theme.spaceXXS
                       name: "close"
                       size: 13
                       color: forgetMa.containsMouse ? Theme.error : Theme.widgetInactiveIconColor
@@ -1538,16 +1553,18 @@ BasePill {
 
         Rectangle {
           width: parent.width
-          height: audioSection.implicitHeight + 18
+          height: audioSection.implicitHeight + Theme.spaceS * 2
           radius: Theme.cornerRadius
-          color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.45)
+          color: Theme.withAlpha(Theme.surfaceContainerLow, 0.86)
+          border.width: 1
+          border.color: Theme.withAlpha(Theme.outlineVariant, 0.34)
           visible: root.activeQuickSection === "sound" && !!root.activeSink
 
           Column {
             id: audioSection
             anchors.fill: parent
-            anchors.margins: 9
-            spacing: 7
+            anchors.margins: Theme.spaceS
+            spacing: Theme.spaceS
 
             Item {
               width: parent.width
@@ -1581,7 +1598,7 @@ BasePill {
 
             Row {
               width: parent.width
-              spacing: 8
+              spacing: Theme.spaceS
               DmsIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: root.volumeIcon()
@@ -1713,7 +1730,7 @@ BasePill {
             Row {
               visible: !!root.activeSource && root.activeSource.ready && !!root.activeSource.audio
               width: parent.width
-              spacing: 8
+              spacing: Theme.spaceS
               DmsIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: root.activeSource && root.activeSource.ready && root.activeSource.audio
@@ -1768,14 +1785,14 @@ BasePill {
           }
           }
 
-          Row {
+          Item {
             width: parent.width
-            height: 18
+            height: 26
 
             Text {
               anchors.left: parent.left
               anchors.verticalCenter: parent.verticalCenter
-              text: "POWER & DISPLAY"
+              text: "TELA E ENERGIA"
               color: Theme.widgetInactiveIconColor
               font.family: Theme.fontFamily
               font.pixelSize: Theme.fontSizeSmall - 2
@@ -1794,17 +1811,18 @@ BasePill {
 
           Rectangle {
             width: parent.width
-            height: brightnessSection.implicitHeight + 18
+            height: brightnessSection.implicitHeight + Theme.spaceS * 2
             radius: Theme.cornerRadius
-            color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.45)
+            color: Theme.withAlpha(Theme.surfaceContainerLow, 0.86)
+            border.width: 1
+            border.color: Theme.withAlpha(Theme.outlineVariant, 0.34)
             visible: SettingsPanelService.brightnessAvailable
 
             Column {
               id: brightnessSection
               anchors.fill: parent
-              anchors.margins: 9
-              spacing: 4
-
+              anchors.margins: Theme.spaceS
+              spacing: Theme.spaceXS
               Item {
                 id: brightnessHeader
                 width: parent.width
@@ -1890,8 +1908,7 @@ BasePill {
                 id: brightnessDeviceList
                 visible: root.brightnessDevicesExpanded
                 width: parent.width
-                spacing: 4
-
+                spacing: Theme.spaceXS
                 Repeater {
                   model: SettingsPanelService.brightnessDevices
 
@@ -1904,10 +1921,11 @@ BasePill {
                     implicitHeight: deviceCardContent.implicitHeight + 12
                     radius: Theme.cornerRadius
                     color: selected
-                      ? Theme.withAlpha(Theme.primary, 0.1)
-                      : Theme.withAlpha(Theme.surfaceContainerHighest, 0.38)
+                      ? Theme.withAlpha(Theme.primary, 0.18)
+                      : Theme.withAlpha(Theme.surfaceContainerHighest, 0.52)
                     border.width: selected ? 2 : 1
-                    border.color: selected ? Theme.primary : Theme.withAlpha(Theme.outlineVariant, 0.35)
+                    border.color: selected ? Theme.withAlpha(Theme.primary, 0.92)
+                      : Theme.withAlpha(Theme.outlineVariant, 0.42)
 
                     MouseArea {
                       anchors.fill: parent
@@ -1917,14 +1935,12 @@ BasePill {
                     Column {
                       id: deviceCardContent
                       anchors.fill: parent
-                      anchors.margins: 6
-                      spacing: 3
-
+                      anchors.margins: Theme.spaceS
+                      spacing: Theme.spaceXS
                       Row {
                         width: parent.width
                         height: 28
-                        spacing: 6
-
+                        spacing: Theme.spaceS
                         DmsIcon {
                           anchors.verticalCenter: parent.verticalCenter
                           name: modelData.className === "leds" ? "keyboard" : "brightness_medium"
@@ -1935,8 +1951,7 @@ BasePill {
                         Column {
                           anchors.verticalCenter: parent.verticalCenter
                           width: parent.width - 80
-                          spacing: 1
-
+                          spacing: Theme.spaceXXS
                           Text {
                             width: parent.width
                             text: modelData.className === "backlight"
@@ -2060,9 +2075,11 @@ BasePill {
 
           Rectangle {
             width: parent.width
-            height: dnsSection.implicitHeight + 18
+            height: dnsSection.implicitHeight + Theme.spaceS * 2
             radius: Theme.cornerRadius
-            color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.45)
+            color: Theme.withAlpha(Theme.surfaceContainerLow, 0.86)
+            border.width: 1
+            border.color: Theme.withAlpha(Theme.outlineVariant, 0.34)
             visible: root.activeQuickSection === "wifi"
               && SettingsPanelService.networkManagerAvailable
               && SettingsPanelService.activeConnectionUuid !== ""
@@ -2070,9 +2087,8 @@ BasePill {
             Column {
               id: dnsSection
               anchors.fill: parent
-              anchors.margins: 9
-              spacing: 6
-
+              anchors.margins: Theme.spaceS
+              spacing: Theme.spaceS
               Text {
                 width: parent.width
                 text: "DNS provider"
@@ -2085,8 +2101,7 @@ BasePill {
               Row {
                 width: parent.width
                 height: 54
-                spacing: 8
-
+                spacing: Theme.spaceS
                 QuickSettingsTile {
                   width: (parent.width - parent.spacing) / 2
                   height: parent.height
@@ -2114,17 +2129,18 @@ BasePill {
 
           Rectangle {
             width: parent.width
-            height: vpnSection.implicitHeight + 18
+            height: vpnSection.implicitHeight + Theme.spaceS * 2
             radius: Theme.cornerRadius
-            color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.45)
+            color: Theme.withAlpha(Theme.surfaceContainerLow, 0.86)
+            border.width: 1
+            border.color: Theme.withAlpha(Theme.outlineVariant, 0.34)
             visible: root.activeQuickSection === "wifi" && SettingsPanelService.networkManagerAvailable
 
             Column {
               id: vpnSection
               anchors.fill: parent
-              anchors.margins: 9
-              spacing: 4
-
+              anchors.margins: Theme.spaceS
+              spacing: Theme.spaceXS
               Text {
                 width: parent.width
                 height: 22
@@ -2154,8 +2170,7 @@ BasePill {
 
                   Row {
                     anchors.fill: parent
-                    spacing: 7
-
+                    spacing: Theme.spaceS
                     DmsIcon {
                       anchors.verticalCenter: parent.verticalCenter
                       name: "vpn_key"
@@ -2194,8 +2209,7 @@ BasePill {
           Row {
             width: parent.width
             height: 64
-            spacing: 8
-
+            spacing: Theme.spaceS
             QuickSettingsTile {
               id: colorPickerTile
               width: (parent.width - parent.spacing) / 2
@@ -2249,11 +2263,12 @@ BasePill {
             color: Theme.withAlpha(Theme.primary, 0.2)
           }
 
-          Row {
+          Item {
             width: parent.width
             height: 18
 
             Text {
+              anchors.left: parent.left
               anchors.verticalCenter: parent.verticalCenter
               text: "Sessão"
               color: Theme.widgetInactiveIconColor
@@ -2264,8 +2279,7 @@ BasePill {
             Row {
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
-              spacing: 5
-
+              spacing: Theme.spaceS
               Rectangle {
                 width: 6
                 height: 6

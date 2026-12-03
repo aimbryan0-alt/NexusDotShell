@@ -18,9 +18,9 @@ BasePill {
   property color sampledArtworkColor: Theme.primary
   property bool artworkPaletteReady: false
   backgroundTint: root.artworkPaletteReady
-    ? Theme.withAlpha(root.sampledArtworkColor, 0.1)
+    ? Theme.withAlpha(root.sampledArtworkColor, 0.2)
     : "transparent"
-  readonly property real controlSize: Math.round(root.textSize() * 1.55)
+  readonly property real controlSize: Math.round(root.textSize() * 1.30)
   readonly property color playerPillAccentColor: root.artworkPaletteReady
     ? Theme.blend(Theme.primary, root.sampledArtworkColor, 0.22)
     : Theme.primary
@@ -32,8 +32,8 @@ BasePill {
     ? Theme.blend(Theme.secondaryContainer, Qt.darker(root.sampledArtworkColor, 1.5), 0.3)
     : Theme.secondaryContainer
   readonly property color playerSurfaceColor: root.artworkPaletteReady
-    ? Theme.blend(Theme.surfaceDim, root.sampledArtworkColor, 0.18)
-    : Theme.surfaceDim
+    ? Theme.blend(Theme.surfaceContainerLow, root.sampledArtworkColor, 0.12)
+    : Theme.surfaceContainerLow
   readonly property color playerOutlineColor: root.artworkPaletteReady
     ? Theme.blend(Theme.outlineVariant, root.sampledArtworkColor, 0.3)
     : Theme.outlineVariant
@@ -65,7 +65,6 @@ BasePill {
   property var selectedPlayer: null
   property int popupX: 0
   property int popupY: 0
-  property bool pillHovered: false
   property real displayedPosition: root.player ? root.player.position : 0
   readonly property var visualizerLevels: CavaVisualizerService.levels
 
@@ -295,7 +294,7 @@ BasePill {
       ClippingRectangle {
         anchors.fill: parent
         radius: parent.radius
-        color: backdropImage.status === Image.Ready ? "transparent" : Theme.widgetBaseBackgroundColor
+        color: Theme.surfaceDim
         antialiasing: true
         opacity: root.overviewSurfaceAlpha
 
@@ -313,7 +312,7 @@ BasePill {
           mipmap: true
           smooth: true
           visible: status === Image.Ready
-          opacity: 0.16
+          opacity: 0.12
           onStatusChanged: {
             if (status === Image.Error)
               root.fallbackFromLowResolutionArtwork(0)
@@ -325,9 +324,9 @@ BasePill {
         Rectangle {
           anchors.fill: parent
           gradient: Gradient {
-            GradientStop { position: 0.0; color: Theme.withAlpha(Theme.paperSurfaceColor, 0.92) }
-            GradientStop { position: 0.52; color: Theme.withAlpha(Theme.paperSurfaceColor, 0.82) }
-            GradientStop { position: 1.0; color: Theme.withAlpha(Theme.paperSurfaceColor, 0.94) }
+            GradientStop { position: 0.0; color: Theme.withAlpha(Theme.surfaceDim, 0.96) }
+            GradientStop { position: 0.52; color: Theme.withAlpha(Theme.surfaceContainerLow, 0.92) }
+            GradientStop { position: 1.0; color: Theme.withAlpha(Theme.surfaceDim, 0.97) }
           }
         }
       }
@@ -335,7 +334,7 @@ BasePill {
 
     Item {
       anchors.fill: parent
-      anchors.margins: 24
+      anchors.margins: Theme.spaceXL
 
       Item {
         id: mediaPane
@@ -348,7 +347,15 @@ BasePill {
           id: mediaPaneHeader
           anchors.left: parent.left
           anchors.right: parent.right
-          height: 32
+          height: Theme.spaceXL + Theme.spaceS
+
+          Rectangle {
+            anchors.fill: parent
+            radius: Theme.pillRadius
+            color: Theme.withAlpha(Theme.surfaceContainer, 0.94)
+            border.width: 1
+            border.color: Theme.withAlpha(Theme.outlineVariant, 0.72)
+          }
 
           Row {
             anchors.fill: parent
@@ -363,24 +370,43 @@ BasePill {
                 required property var modelData
                 readonly property bool selected: root.lyricsOpen === modelData.lyrics
                 width: tabLabel.implicitWidth + Theme.spaceM * 2
+                  + Theme.iconSizeSmall + Theme.spaceXS
                 height: parent.height
 
                 Rectangle {
                   anchors.fill: parent
-                  radius: height / 2
+                  radius: Theme.pillRadius
                   color: parent.selected
-                    ? Theme.withAlpha(root.playerAccentColor, root.overviewElementAlpha)
-                    : "transparent"
+                    ? Theme.primaryContainer
+                    : Theme.surfaceContainerHigh
+                  border.width: 1
+                  border.color: parent.selected
+                    ? Theme.withAlpha(root.playerAccentColor, 0.62)
+                    : Theme.withAlpha(Theme.outlineVariant, 0.72)
                 }
 
-                Text {
-                  id: tabLabel
+                Row {
                   anchors.centerIn: parent
-                  text: parent.modelData.label
-                  color: Theme.surfaceText
-                  font.family: Theme.fontFamily
-                  font.pixelSize: 12
-                  font.weight: parent.selected ? Font.DemiBold : Font.Normal
+                  spacing: Theme.spaceXS
+
+                  DmsIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: parent.parent.modelData.lyrics ? "text_fields" : "music_note"
+                    size: Theme.iconSizeSmall
+                    color: parent.parent.selected
+                      ? Theme.onPrimaryContainer : Theme.surfaceText
+                  }
+
+                  Text {
+                    id: tabLabel
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: parent.parent.modelData.label
+                    color: parent.parent.selected
+                      ? Theme.onPrimaryContainer : Theme.surfaceText
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: parent.parent.selected ? Font.DemiBold : Font.Medium
+                  }
                 }
 
                 MouseArea {
@@ -541,9 +567,22 @@ BasePill {
           anchors.topMargin: Theme.spaceS
         }
 
+      Rectangle {
+        id: artworkFrame
+        width: artwork.width + Theme.spaceM * 2
+        height: width
+        anchors.centerIn: artwork
+        visible: !root.lyricsOpen
+        radius: Theme.cornerRadius
+        color: Theme.withAlpha(Theme.surfaceContainerLow, 0.98)
+        border.width: 1
+        border.color: Theme.withAlpha(root.playerAccentColor, 0.78)
+      }
+
       ClippingRectangle {
         id: artwork
-        width: Math.min(mediaContent.width, mediaContent.height, 360)
+        width: Math.max(0,
+          Math.min(mediaContent.width, mediaContent.height, 360) - Theme.spaceM * 2)
         height: width
         anchors.horizontalCenter: mediaContent.horizontalCenter
         anchors.verticalCenter: mediaContent.verticalCenter
@@ -748,8 +787,8 @@ BasePill {
         anchors.top: playerSelectorLabel.top
         anchors.bottom: playerSelectorLabel.bottom
         anchors.margins: -Theme.spaceS
-        radius: 9
-        color: Theme.withAlpha(root.playerSurfaceColor, 0.97)
+        radius: Theme.cornerRadius
+        color: Theme.withAlpha(Theme.surfaceContainer, 0.98)
         border.width: 1
         border.color: Theme.withAlpha(root.playerOutlineColor, 0.9)
       }
@@ -774,7 +813,7 @@ BasePill {
         anchors.bottom: metadata.bottom
         anchors.margins: -Theme.spaceM
         radius: Theme.cornerRadius
-        color: Theme.withAlpha(root.playerSurfaceColor, 0.97)
+        color: Theme.withAlpha(Theme.surfaceContainerLow, 0.98)
         border.width: 1
         border.color: Theme.withAlpha(root.playerOutlineColor, 0.9)
       }
@@ -840,7 +879,7 @@ BasePill {
         anchors.bottom: parent.bottom
         anchors.margins: -Theme.spaceM
         radius: Theme.cornerRadius
-        color: Theme.withAlpha(root.playerSurfaceColor, 0.97)
+        color: Theme.withAlpha(Theme.surfaceContainer, 0.98)
         border.width: 1
         border.color: Theme.withAlpha(root.playerOutlineColor, 0.9)
       }
@@ -1007,14 +1046,14 @@ BasePill {
           anchors.verticalCenter: parent.verticalCenter
           Rectangle {
             anchors.fill: parent
-            radius: 12
-            color: Theme.withAlpha(root.playerSecondaryContainerColor, root.overviewElementAlpha)
+            radius: Theme.cornerRadius
+            color: Theme.withAlpha(Theme.secondaryContainer, root.overviewElementAlpha)
           }
           DmsIcon {
             anchors.centerIn: parent
             name: "skip_previous"
             size: 22
-            color: Theme.surfaceText
+            color: Theme.onSecondaryContainer
           }
           MouseArea {
             anchors.fill: parent
@@ -1029,14 +1068,14 @@ BasePill {
           anchors.verticalCenter: parent.verticalCenter
           Rectangle {
             anchors.fill: parent
-            radius: 14
-            color: Theme.withAlpha(root.playerAccentContainerColor, root.overviewElementAlpha)
+            radius: Theme.cornerRadius
+            color: Theme.primaryContainer
           }
           DmsIcon {
             anchors.centerIn: parent
             name: root.player && root.player.isPlaying ? "pause" : "play_arrow"
             size: 30
-            color: Theme.surfaceText
+            color: Theme.onPrimaryContainer
           }
           MouseArea {
             anchors.fill: parent
@@ -1051,14 +1090,14 @@ BasePill {
           anchors.verticalCenter: parent.verticalCenter
           Rectangle {
             anchors.fill: parent
-            radius: 12
-            color: Theme.withAlpha(root.playerSecondaryContainerColor, root.overviewElementAlpha)
+            radius: Theme.cornerRadius
+            color: Theme.withAlpha(Theme.secondaryContainer, root.overviewElementAlpha)
           }
           DmsIcon {
             anchors.centerIn: parent
             name: "skip_next"
             size: 22
-            color: Theme.surfaceText
+            color: Theme.onSecondaryContainer
           }
           MouseArea {
             anchors.fill: parent
@@ -1073,243 +1112,158 @@ BasePill {
 
   content: Component {
     Item {
-      implicitWidth: root.hasMedia ? playerContent.width : standbyContent.implicitWidth
-      implicitHeight: root.hasMedia ? playerContent.implicitHeight : standbyContent.implicitHeight
-
-      TextMetrics {
-        id: trackLabelMetrics
-        font.family: Theme.fontFamily
-        font.pixelSize: root.textSize() * 0.8
-        text: root.trackText()
-      }
+      implicitWidth: pillContent.implicitWidth
+      implicitHeight: pillContent.implicitHeight
 
       Row {
-        id: standbyContent
-        visible: !root.hasMedia
-        spacing: Theme.spaceXS
+        id: pillContent
         anchors.centerIn: parent
+        spacing: Theme.spaceXS
 
-        Rectangle {
-          width: 22
-          height: 22
-          radius: 7
+        Item {
+          width: 16
+          height: 16
           anchors.verticalCenter: parent.verticalCenter
-          color: Theme.withAlpha(Theme.primary, 0.12)
-          border.width: 1
-          border.color: Theme.withAlpha(Theme.primary, 0.48)
-
           DmsIcon {
-            anchors.centerIn: parent
+            anchors.fill: parent
             name: "music_note"
-            size: 14
-            color: Theme.primary
+            size: 16
+            color: root.playerPillAccentColor
           }
-        }
-
-        Column {
-          anchors.verticalCenter: parent.verticalCenter
-          spacing: 0
-
-          Text {
-            text: "MEDIA"
-            color: Theme.primary
-            font.family: Theme.fontFamily
-            font.pixelSize: Math.max(8, root.textSize() * 0.66)
-            font.bold: true
-          }
-
-          Text {
-            text: "STANDBY"
-            color: Theme.widgetInactiveIconColor
-            font.family: Theme.fontFamily
-            font.pixelSize: Math.max(7, root.textSize() * 0.56)
-          }
-        }
-      }
-
-      Row {
-        id: playerContent
-        visible: root.hasMedia
-        width: controlsGroup.implicitWidth + Theme.spaceS
-          + Math.max(65, Math.min(100, trackLabelMetrics.width))
-        spacing: Theme.spaceS
-        anchors.horizontalCenter: parent.horizontalCenter
-
-        MouseArea {
-          id: playerPillHover
-          parent: root
-          z: -1
-          anchors.fill: parent
-          hoverEnabled: true
-          acceptedButtons: Qt.NoButton
-          onContainsMouseChanged: root.pillHovered = containsMouse
         }
 
         Item {
-          id: controlsGroup
-          implicitWidth: controls.implicitWidth
-            + 2 * (visualizer.width + Theme.spaceXS)
-          implicitHeight: root.controlSize
-          width: implicitWidth
-          anchors.verticalCenter: parent.verticalCenter
-
-          Item {
-            id: visualizer
-            visible: root.player && root.player.isPlaying
-            width: 28
-            height: root.controlSize
-            clip: true
-            anchors.right: controls.left
-            anchors.rightMargin: Theme.spaceXS
-            anchors.verticalCenter: controls.verticalCenter
-
-            Row {
-              anchors.fill: parent
-              anchors.margins: 2
-              spacing: 2
-              Repeater {
-                model: root.visualizerLevels.length
-                delegate: Rectangle {
-                  required property int index
-                  width: 3
-                  height: Math.max(3, parent.height * root.visualizerLevels[index])
-                  anchors.bottom: parent.bottom
-                  radius: width / 2
-                  color: root.playerPillAccentColor
-                  Behavior on height {
-                    NumberAnimation {
-                      duration: 80
-                      easing.type: Easing.OutQuad
-                    }
-                  }
-                }
-              }
-            }
-          }
-
-          Row {
-            id: controls
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-
-          Item {
-            property string iconName: "skip_previous"
-            property bool controlEnabled: root.player ? root.player.canGoPrevious : false
-            implicitWidth: root.controlSize
-            implicitHeight: root.controlSize
-            opacity: controlEnabled ? 1 : 0.55
-            DmsIcon {
-              anchors.fill: parent
-              name: parent.iconName
-              size: root.controlSize
-              color: Theme.widgetTextColor
-            }
-            MouseArea {
-              anchors.fill: parent
-              enabled: parent.controlEnabled
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.player.previous()
-            }
-          }
-
-          Item {
-            property string iconName: root.player && root.player.isPlaying ? "pause" : "play_arrow"
-            property bool controlEnabled: root.player ? root.player.canTogglePlaying : false
-            implicitWidth: root.controlSize
-            implicitHeight: root.controlSize
-            opacity: controlEnabled ? 1 : 0.55
-            Rectangle {
-              anchors.fill: parent
-              anchors.margins: 4
-              radius: 6
-              color: Theme.withAlpha(root.playerPillAccentColor, 0.13)
-              border.width: 1
-              border.color: Theme.withAlpha(root.playerPillAccentColor, 0.38)
-            }
-            DmsIcon {
-              anchors.fill: parent
-              name: parent.iconName
-              size: root.controlSize
-              color: root.playerPillAccentColor
-            }
-            MouseArea {
-              anchors.fill: parent
-              enabled: parent.controlEnabled
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.player.togglePlaying()
-            }
-          }
-
-          Item {
-            property string iconName: "skip_next"
-            property bool controlEnabled: root.player ? root.player.canGoNext : false
-            implicitWidth: root.controlSize
-            implicitHeight: root.controlSize
-            opacity: controlEnabled ? 1 : 0.55
-            DmsIcon {
-              anchors.fill: parent
-              name: parent.iconName
-              size: root.controlSize
-              color: Theme.widgetTextColor
-            }
-            MouseArea {
-              anchors.fill: parent
-              enabled: parent.controlEnabled
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.player.next()
-            }
-          }
-          }
-        }
-
-        Column {
-          width: parent.width - controlsGroup.width - parent.spacing
-          spacing: 2
+          id: titleViewport
+          width: root.hasMedia
+            ? Math.max(52, Math.min(190,
+              root.maxVisualWidth - root.horizontalPadding * 2
+                - 16 - Theme.spaceXS * 2 - controlsRow.implicitWidth))
+            : 64
+          height: Math.max(18, root.controlSize)
+          clip: true
           anchors.verticalCenter: parent.verticalCenter
 
           Text {
-            width: parent.width
-            text: root.player ? (root.player.trackTitle || "Unknown track") : ""
-            color: Theme.widgetTextColor
+            id: titleText
+            x: 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: implicitWidth
+            text: root.hasMedia
+              ? String(root.player.trackTitle || "Unknown track") : "MEDIA"
+            color: root.hasMedia ? Theme.widgetTextColor : Theme.widgetInactiveIconColor
             font.family: Theme.fontFamily
-            font.pixelSize: root.textSize() * 0.78
+            font.pixelSize: Math.max(9, root.textSize() * 0.72)
             font.weight: Font.DemiBold
-            elide: Text.ElideRight
             maximumLineCount: 1
-            opacity: root.pillHovered ? 1 : 0.92
-
-            Behavior on opacity {
-              NumberAnimation {
-                duration: Theme.shortDuration
-                easing.type: Easing.OutCubic
-              }
+            wrapMode: Text.NoWrap
+            elide: Text.ElideNone
+            onTextChanged: {
+              titleText.x = 0
+              if (titleMarquee.running)
+                titleMarquee.restart()
             }
           }
 
-          Row {
-            width: parent.width
-            spacing: 5
+          SequentialAnimation {
+            id: titleMarquee
+            loops: Animation.Infinite
+            running: root.hasMedia && titleText.implicitWidth > titleViewport.width
 
-            Rectangle {
-              width: 3
-              height: 8
-              radius: 2
-              anchors.verticalCenter: parent.verticalCenter
-              color: root.playerPillAccentColor
-              opacity: root.player && root.player.isPlaying ? 1 : 0.42
+            PauseAnimation { duration: 650 }
+            NumberAnimation {
+              target: titleText
+              property: "x"
+              from: 0
+              to: titleViewport.width - titleText.implicitWidth
+              duration: Math.max(1600, Math.min(5200,
+                (titleText.implicitWidth - titleViewport.width) * 35))
+              easing.type: Easing.Linear
+            }
+            PauseAnimation { duration: 450 }
+            NumberAnimation {
+              target: titleText
+              property: "x"
+              to: 0
+              duration: 220
+              easing.type: Easing.OutCubic
+            }
+          }
+        }
+
+        Item {
+          id: controlsViewport
+          width: root.hasMedia ? controlsRow.implicitWidth : 0
+          height: controlsRow.implicitHeight
+          anchors.verticalCenter: parent.verticalCenter
+
+          Row {
+            id: controlsRow
+            anchors.centerIn: parent
+            spacing: 1
+
+            Item {
+              property bool controlEnabled: root.player ? root.player.canGoPrevious : false
+              width: root.controlSize
+              height: root.controlSize
+              opacity: controlEnabled ? 1 : 0.45
+              DmsIcon {
+                anchors.centerIn: parent
+                name: "skip_previous"
+                size: Math.max(10, root.controlSize * 0.86)
+                color: Theme.widgetTextColor
+              }
+              MouseArea {
+                anchors.fill: parent
+                enabled: parent.controlEnabled
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.player.previous()
+              }
             }
 
-            Text {
-              width: parent.width - 8
-              text: root.player && root.player.trackArtist
-                ? root.player.trackArtist : "Unknown artist"
-              color: Theme.widgetInactiveIconColor
-              font.family: Theme.fontFamily
-              font.pixelSize: root.textSize() * 0.66
-              font.weight: Font.Medium
-              elide: Text.ElideRight
-              maximumLineCount: 1
+            Item {
+              property bool controlEnabled: root.player ? root.player.canTogglePlaying : false
+              width: root.controlSize
+              height: root.controlSize
+              opacity: controlEnabled ? 1 : 0.45
+              Rectangle {
+                anchors.fill: parent
+                anchors.margins: 3
+                radius: 5
+                color: Theme.withAlpha(root.playerPillAccentColor, 0.15)
+                border.width: 1
+                border.color: Theme.withAlpha(root.playerPillAccentColor, 0.42)
+              }
+              DmsIcon {
+                anchors.centerIn: parent
+                name: root.player && root.player.isPlaying ? "pause" : "play_arrow"
+                size: Math.max(10, root.controlSize * 0.86)
+                color: root.playerPillAccentColor
+              }
+              MouseArea {
+                anchors.fill: parent
+                enabled: parent.controlEnabled
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.player.togglePlaying()
+              }
+            }
+
+            Item {
+              property bool controlEnabled: root.player ? root.player.canGoNext : false
+              width: root.controlSize
+              height: root.controlSize
+              opacity: controlEnabled ? 1 : 0.45
+              DmsIcon {
+                anchors.centerIn: parent
+                name: "skip_next"
+                size: Math.max(10, root.controlSize * 0.86)
+                color: Theme.widgetTextColor
+              }
+              MouseArea {
+                anchors.fill: parent
+                enabled: parent.controlEnabled
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.player.next()
+              }
             }
           }
         }

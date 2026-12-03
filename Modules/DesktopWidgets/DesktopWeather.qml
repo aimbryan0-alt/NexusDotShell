@@ -65,104 +65,111 @@ PanelWindow {
   }
 
   Item {
-    width: 256
-    height: 126
-    x: 28
-    y: 196
+    width: Math.min(360, parent.width - Theme.spaceXL * 2)
+    height: Theme.iconSizeLarge + Theme.spaceXL * 2 + Theme.spaceS
+    x: Theme.spaceL
+    y: Theme.barHeight + Theme.spaceXL
 
     Rectangle {
       anchors.fill: parent
-      radius: Theme.popupRadius
-      color: Theme.surfaceContainer
+      radius: Theme.pillRadius
+      color: Theme.popupSurfaceColor
       border.width: 1
-      border.color: Theme.pixelUiEnabled
-        ? Theme.withAlpha(Theme.secondary, 0.48) : Theme.outlineVariant
+      border.color: Theme.paperEdgeColor
     }
 
-    Column {
+    Row {
       anchors.fill: parent
-      anchors.margins: 16
-      spacing: 5
-
-      Item {
-        width: parent.width
-        height: 13
-
-        Text {
-          anchors.left: parent.left
-          anchors.leftMargin: weatherAccent.visible
-            ? weatherAccent.width + Theme.spaceXXS : 0
-          anchors.verticalCenter: parent.verticalCenter
-          text: "WEATHER"
-          color: Theme.primary
-          font.family: Theme.monoFontFamily
-          font.pixelSize: 9
-        }
-
-        PixelAccent {
-          id: weatherAccent
-          anchors.left: parent.left
-          anchors.verticalCenter: parent.verticalCenter
-          visible: Theme.pixelUiEnabled
-          compact: true
-          active: WeatherService.weather.loading
-        }
-
-        Text {
-          anchors.right: parent.right
-          anchors.verticalCenter: parent.verticalCenter
-          text: WeatherService.weather.loading ? "UPDATING" : "LIVE"
-          color: Theme.surfaceVariantText
-          font.family: Theme.monoFontFamily
-          font.pixelSize: 9
-        }
-      }
-
-      Row {
-        width: parent.width
-        spacing: 12
-
-        Text {
-          text: root.weatherSymbol(WeatherService.weather.wCode)
-          color: Theme.primary
-          font.pixelSize: 38
-          anchors.verticalCenter: parent.verticalCenter
-        }
-
-        Column {
-          anchors.verticalCenter: parent.verticalCenter
-          spacing: 1
-
-          Text {
-            text: WeatherService.currentTempText()
-            color: Theme.surfaceText
-            font.family: Theme.monoFontFamily
-            font.pixelSize: 30
-            font.weight: Font.DemiBold
-          }
-
-          Text {
-            text: WeatherService.weather.available
-              ? WeatherService.weatherCondition(WeatherService.weather.wCode)
-              : (WeatherService.weather.loading ? "Carregando previsão..." : "Clima indisponível")
-            color: Theme.surfaceVariantText
-            font.family: Theme.fontFamily
-            font.pixelSize: 11
-          }
-        }
-      }
+      anchors.margins: Theme.spaceM
+      spacing: Theme.spaceM
 
       Text {
-        width: parent.width
-        text: {
-          const city = WeatherService.weather.city
-            || (WeatherService.location ? WeatherService.location.city : "")
-          return city || "Localização não definida"
+        id: weatherIcon
+        width: Theme.iconSizeLarge + Theme.spaceXS
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.weatherSymbol(WeatherService.weather.wCode)
+        color: Theme.primary
+        font.pixelSize: Theme.iconSizeLarge
+        horizontalAlignment: Text.AlignHCenter
+      }
+
+      Column {
+        id: weatherReading
+        width: Theme.fontSizeMedium * 9
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Theme.spaceXXS
+
+        Text {
+          text: WeatherService.currentTempText()
+          color: Theme.surfaceText
+          font.family: Theme.monoFontFamily
+          font.pixelSize: Theme.fontSizeMedium * 2
+          font.weight: Font.DemiBold
         }
-        color: Theme.surfaceText
-        font.family: Theme.fontFamily
-        font.pixelSize: 11
-        elide: Text.ElideRight
+
+        Text {
+          width: parent.width
+          text: WeatherService.weather.available
+            ? WeatherService.weatherCondition(WeatherService.weather.wCode)
+            : (WeatherService.weather.loading ? "Carregando previsão..." : "Clima indisponível")
+          color: Theme.surfaceVariantText
+          font.family: Theme.fontFamily
+          font.pixelSize: Theme.fontSizeSmall - 1
+          elide: Text.ElideRight
+        }
+      }
+
+      Column {
+        width: parent.width - weatherIcon.width - weatherReading.width - parent.spacing * 2
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Theme.spaceXS
+
+        Item {
+          width: parent.width
+          height: Theme.fontSizeSmall
+
+          Text {
+            anchors.left: parent.left
+            anchors.leftMargin: weatherAccent.visible
+              ? weatherAccent.width + Theme.spaceXXS : 0
+            anchors.verticalCenter: parent.verticalCenter
+            text: "WEATHER"
+            color: Theme.primary
+            font.family: Theme.monoFontFamily
+            font.pixelSize: Theme.fontSizeSmall - 3
+          }
+
+          PixelAccent {
+            id: weatherAccent
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Theme.pixelUiEnabled
+            compact: true
+            active: WeatherService.weather.loading
+          }
+
+          Text {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            text: WeatherService.weather.loading ? "UPDATING" : "LIVE"
+            color: Theme.surfaceVariantText
+            font.family: Theme.monoFontFamily
+            font.pixelSize: Theme.fontSizeSmall - 3
+          }
+        }
+
+        Text {
+          width: parent.width
+          text: {
+            const city = WeatherService.weather.city
+              || (WeatherService.location ? WeatherService.location.city : "")
+            return city || "Localização não definida"
+          }
+          color: Theme.surfaceText
+          font.family: Theme.fontFamily
+          font.pixelSize: Theme.fontSizeSmall - 1
+          elide: Text.ElideRight
+        }
       }
     }
   }
